@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <title>CPI - Concordium Wallet</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 16px;
+        }
+        button {
+            padding: 8px 14px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+        .status {
+            margin: 12px 0;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        .pending { color: #777; }
+        .working { color: #a56a00; }
+        .success { color: #17803d; }
+        .failed  { color: #b42318; }
+
+        #error {
+            color: #b42318;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        #result {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+<body>
+    <h2>CPI - Concordium Wallet Test</h2>
+
+    <button id="connect">Connect Wallet</button>
+    <button id="register" disabled>Register Data</button>
+
+    <p>Account: <span id="account">Not connected</span></p>
+
+    <h3>Transaction status</h3>
+
+    <div id="submitted" class="status pending">
+        Submitted: Not started
+    </div>
+
+    <div id="finalized" class="status pending">
+        Finalized: Not started
+    </div>
+
+    <div id="verified" class="status pending">
+        Verified: Not started
+    </div>
+
+    <h3>Result</h3>
+    <pre id="result"></pre>
+
+    <h3>Errors</h3>
+    <pre id="error"></pre>
+
+    <script type="module" src="/src/wallet.mjs"></script>
+</body>
+</html>

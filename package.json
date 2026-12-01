@@ -8,7 +8,9 @@
   },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node src/index.mjs"
+    "start": "node src/index.mjs",
+    "dev": "vite",
+    "api": "node src/api.mjs"
   },
   "repository": {
     "type": "git",
@@ -22,6 +24,7 @@
   "homepage": "https://github.com/A-Maugli/CPI#readme",
   "private": true,
   "dependencies": {
+    "@concordium/browser-wallet-api-helpers": "^3.3.0",
     "@concordium/web-sdk": "12.1.0"
   },
   "overrides": {
@@ -29,5 +32,8 @@
   },
   "allowScripts": {
     "protobufjs@7.6.6": true
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
   }
 }
