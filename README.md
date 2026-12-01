@@ -57,4 +57,4 @@ Submission: public repository, project description, demo video (max 3 min), CCDE
 
 ## License
 
-Not yet selected. Do not assume the repository is licensed for reuse until a license is added.
+MIT License — see [LICENSE](LICENSE). You may use, modify, distribute, and commercialize this project, provided the copyright and license notices are preserved.
