@@ -1,0 +1,29 @@
+import { Transaction } from "@concordium/web-sdk";
+import { create_register_data } from "../src/register_data.mjs";
+
+const sender =
+    "4HHsFVpw74SUfzrZSZB4gJEbA6TK53c5oYmUVD4s6ZURFj1Ea3";
+
+const data = "CPI:V1:REGISTER";
+
+try {
+    const transaction = await create_register_data(
+        sender,
+        data
+    );
+
+    console.log("Register Data transaction created");
+    console.log("Sender:", sender);
+    console.log("Data:", data);
+    console.log("Data hex:", Buffer.from(data).toString("hex"));
+    console.log("Total energy:", Transaction.getEnergyCost(transaction).toString());
+
+    // Display the unsigned transaction in SDK JSON format.
+    console.dir(Transaction.toJSON(transaction), {
+        depth: 6
+    });
+
+} catch (error) {
+    console.error("Error:", error.message);
+    process.exitCode = 1;
+}

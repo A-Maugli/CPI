@@ -1,0 +1,33 @@
+{
+  "name": "cpi",
+  "version": "1.0.0",
+  "description": "**Trusted Recovery Verification Agent** · Concordium Trusted Agents Hackathon 2026",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node src/index.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/A-Maugli/CPI.git"
+  },
+  "keywords": [],
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/A-Maugli/CPI/issues"
+  },
+  "homepage": "https://github.com/A-Maugli/CPI#readme",
+  "private": "true",
+  "dependencies": {
+    "@concordium/web-sdk": "12.1.0"
+  },
+  "overrides": {
+    "uuid": "11.1.1"
+  },
+  "allowScripts": {
+    "protobufjs@7.6.6": true
+  }
+}
