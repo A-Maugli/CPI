@@ -20,7 +20,7 @@
     "url": "https://github.com/A-Maugli/CPI/issues"
   },
   "homepage": "https://github.com/A-Maugli/CPI#readme",
-  "private": "true",
+  "private": true,
   "dependencies": {
     "@concordium/web-sdk": "12.1.0"
   },

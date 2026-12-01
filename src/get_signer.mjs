@@ -99,7 +99,6 @@ export async function get_signer(tx_id) {
             result.registered_data_text = null;
             result.data_extraction = "unresolved";
         }
-
-        return result; 
     }   
+    return result; 
 }
