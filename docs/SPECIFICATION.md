@@ -41,7 +41,7 @@ This is a user-facing **workflow**, not a promise of an existing Concordium or P
 3. Alice signs and submits account transaction **TX1**, from account **A**. Private keys never leave the wallet/signer.
 4. The CPI Verifier Agent retrieves TX1 from Concordium, confirms that the transaction finalized successfully, and reads its transaction ID and sender account address.
 5. Alice sends Bob an email **from `user_proton_email` to `recovery_user_proton_email`**, including the **TX1 transaction ID**, network (`testnet`), a short explanation, and instructions to retain the message. Bob can inspect TX1 independently in CCDExplorer.
-6. Bob retains TX1 and the original email. CPI need not store email addresses in any public index.
+6. Bob retains the original enrollment email containing TX1’s transaction ID.
 
 **MVP TX1 payload, version 1 (illustrative ASCII):** `CPI:V1:REGISTER:<random_id>`.
 
@@ -51,7 +51,7 @@ This is a user-facing **workflow**, not a promise of an existing Concordium or P
 
 1. Alice resets her Proton password via a **separate Proton-supported method** and regains access to her mailbox, although older encrypted data may remain inaccessible.
 2. Alice initiates Proton contact-assisted data recovery. Bob receives the genuine Proton request/notification.
-3. After independently viewing the Proton recovery notification, Bob creates a **fresh random request challenge** (at least 128 bits) and associates it locally with that recovery attempt. He sends Alice the challenge through their established contact channel. The challenge must **not** contain the Proton recovery link, token or other recovery secret.
+3. After independently viewing the Proton recovery notification, **Bob—not Alice—creates** a fresh, unpredictable request challenge (at least 128 bits). Bob sends the challenge to Alice through their established contact channel and keeps a copy (for example, the sent email) associated with this recovery request. The challenge must **not** contain the Proton recovery link, token or other recovery secret.
 4. Alice prepares **TX2**, another Register Data transaction, from the **same Concordium account A** as TX1. Its payload contains the CPI version, recovery operation and the challenge (or hash of challenge).
 5. Alice signs/submits TX2 and waits for finalization.
 6. Alice sends Bob a new email from her Proton address with the **TX2 transaction ID** and verification instructions.
@@ -59,14 +59,14 @@ This is a user-facing **workflow**, not a promise of an existing Concordium or P
 
 **MVP TX2 payload, version 1 (illustrative ASCII):** `CPI:V1:RECOVER:<challenge>` (or a digest of a defined challenge encoding). Bob checks the exact challenge he created.
 
-**Do not place Proton recovery secrets, recovery links, reusable access tokens or account reset tokens on-chain.** A self-generated request ID is not equivalent to a Proton-issued challenge; the contact must independently know and confirm the intended challenge.
+**Do not place Proton recovery secrets, recovery links, reusable access tokens or account reset tokens on-chain.** Bob’s independently generated challenge binds the evidence to his current recovery decision; a public or predictable value from the Proton notification alone is insufficient.
 
 ## 6. Transaction verification
 
 Proposed function:
 
 ```text
-verify_recovery(registration_tx_id, recovery_tx_id, request_id, request_time)
+verify_recovery(registration_tx_id, recovery_tx_id, challenge, recovery_notice_time, network)
 ```
 
 Verification rules:
@@ -75,9 +75,9 @@ Verification rules:
 2. TX1 and TX2 are **finalized, successful account transactions** of type `RegisterData`.
 3. Their payloads are correctly parsed and tagged `CPI:V1:REGISTER` and `CPI:V1:RECOVER` respectively.
 4. Both transactions originate from the **same underlying account**, using exactly matching sender addresses in v1. Concordium address-alias equivalence is **not handled in v1**; such cases may cause a false rejection (fail closed).
-5. The finalized block timestamp of TX2 is later than that of TX1 and later than the **trusted** recovery-request timestamp. A timestamp typed by an unauthenticated requester is not trusted evidence.
-6. The TX2 challenge matches the challenge **created and locally retained by Bob** for this particular Proton notification.
-7. Bob uses each challenge for one recovery decision only. A **stateless CPI verifier cannot globally enforce one-time consumption** of a challenge: it can return the same valid result if queried repeatedly with the same evidence. The verifier must not describe a valid transaction as an unused or newly approved recovery request.
+5. The finalized block timestamp of TX2 is later than that of TX1 **and later than the timestamp of the genuine Proton recovery notification received by Bob**. Bob supplies that notification time as trusted context; a time typed by Alice without independent confirmation is not sufficient.
+6. The TX2 challenge matches the fresh challenge **created by Bob and sent to Alice** for this particular Proton notification. Bob can confirm the expected challenge from his retained sent message.
+7. Bob uses each challenge for one recovery decision only. A **stateless CPI verifier cannot globally enforce one-time consumption**: rechecking the same TX2 with the same inputs can give the same result. It must not claim that a challenge is unused or a recovery request newly approved. The required TX2 timestamp check does not itself prevent replay.
 8. The verifier returns evidence and detailed failure reasons; it **does not automatically instruct Proton to unlock data**.
 
 Sample output (illustrative, not a real chain result):
@@ -89,7 +89,7 @@ Sample output (illustrative, not a real chain result):
   "registration_tx_id": "<TX1>",
   "recovery_tx_id": "<TX2>",
   "same_account": true,
-  "registered_account": "<CANONICAL_ACCOUNT>",
+  "registered_account": "<TX1_SENDER_ADDRESS>",
   "recovery_after_request": true,
   "challenge_matched": true,
   "badge_verified": null,
@@ -103,7 +103,7 @@ The badge field is separate: agent verification must **not** be presented as use
 
 ### `get_signer(registration_tx_id)`
 
-Read TX1’s sender from Concordium and return its account address and relevant transaction metadata. The verifier accepts a transaction ID and does not index Proton email addresses.
+Read TX1’s sender from Concordium and return its account address and relevant transaction metadata.
 
 ### Revocation — out of scope for v1
 
@@ -122,10 +122,10 @@ CPI v1 does not implement revocation. A later version may add an on-chain revoca
 ### Stateless recovery challenge (v1)
 
 1. Bob receives and independently inspects the **genuine Proton recovery notice**. The notice and its URL are not uploaded to CPI or published on-chain.
-2. Bob generates a fresh, unpredictable **128-bit or 256-bit random value** locally. He may add a short human-readable label (e.g. `recovery 2026-12-01`). He keeps the challenge in the notification's context.
-3. Bob gives Alice that challenge using their established communication channel.
+2. Bob generates a fresh, unpredictable **128-bit or 256-bit random value** locally. He may add a short human-readable label (e.g. `recovery 2026-12-01`). He sends the challenge to Alice and retains his sent message as the record of which challenge belongs to this notification.
+3. Alice receives Bob’s challenge through their established communication channel.
 4. Alice commits to the challenge in TX2. CPI checks its exact value against the one Bob supplies to verification; TX2 must be finalized after the trusted time of the Proton notification.
-5. Bob approves or rejects the **one** Proton request himself and does not reuse the challenge for another recovery attempt.
+5. Bob approves or rejects the **one** Proton request himself, then treats that challenge as consumed for his own decision-making and does not reuse it for another recovery attempt.
 
 The CPI verifier remains **stateless**: it does not generate or retain nonces, record approvals, or claim to prevent reuse across independent verification calls. The blockchain prevents replay of identical *transactions*, but not repeated presentation of a finalized TX2 as evidence. Bob's fresh challenge and one-time human decision provide request-specific replay resistance, **not server-enforced single-use guarantees**.
 

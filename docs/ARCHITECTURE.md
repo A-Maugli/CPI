@@ -20,13 +20,13 @@ sequenceDiagram
     A->>P: Reset password using separate recovery method
     A->>P: Request contact-assisted data recovery
     P->>B: Genuine Proton recovery notification
-    B->>B: Generate and retain fresh random challenge locally
-    B->>A: Send challenge through established channel
+    B->>B: Generate fresh random challenge; retain sent message
+    B->>A: Send Bob-generated challenge through established channel
     A->>W: Request CPI RECOVER tx with challenge
     W->>C: Signed TX2 from account A
     C-->>A: Finalized TX2 ID
     A->>B: Email from restored Proton mailbox: TX2 ID
-    B->>V: Verify TX1, TX2, challenge and time
+    B->>V: Verify TX1, TX2, Bob challenge, notification time
     V->>C: Read finalized transactions
     C-->>V: Chain evidence
     V-->>B: Result + evidence + limitations

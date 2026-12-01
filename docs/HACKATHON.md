@@ -8,7 +8,7 @@
 - [ ] Two real Concordium Testnet `RegisterData` transactions from the same account
 - [ ] Third comparison transaction from a different account as a negative test
 - [ ] CLI/API verifier reads TX IDs and returns sender, block time, type, status, payload
-- [ ] Verification rejects mismatched exact sender address (alias handling deferred), network, payload, non-finalized transaction, bad challenge, wrong ordering
+- [ ] Verification rejects mismatched exact sender address (alias handling deferred), network, payload, non-finalized transaction, wrong Bob-generated challenge, and TX2 not later than the authentic Proton notification time
 - [ ] Registration of CPI Verifier Agent in Concordium Testnet Agent Registry
 - [ ] Published Agent Card, valid badge, verified via MCP
 - [ ] Deterministic evidence report plus clear warning about key compromise and lack of identity guarantee
@@ -19,7 +19,7 @@
 
 ## Suggested sequence
 
-1. **Freeze transaction data format and challenge process** — critical design dependency.
+1. **Freeze transaction data format and Bob-generated challenge process** — critical design dependency.
 2. **Implement read-only verifier and automated negative tests.**
 3. **Perform Testnet TX1/TX2 and validate observed SDK data.**
 4. **Register CPI verifier as an agent; publish and verify badge.**
