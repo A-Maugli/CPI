@@ -20,7 +20,8 @@ sequenceDiagram
     A->>P: Reset password using separate recovery method
     A->>P: Request contact-assisted data recovery
     P->>B: Genuine Proton recovery notification
-    B->>A: Fresh challenge (independent channel)
+    B->>B: Generate and retain fresh random challenge locally
+    B->>A: Send challenge through established channel
     A->>W: Request CPI RECOVER tx with challenge
     W->>C: Signed TX2 from account A
     C-->>A: Finalized TX2 ID
@@ -36,7 +37,7 @@ The **agent's own Concordium Registry badge** is a distinct, parallel trust chec
 
 ## Implementation plan
 
-- `src/chain/`: network-specific transaction lookup and normalization, account identity comparison.
+- `src/chain/`: network-specific transaction lookup and normalization, exact sender-address comparison (aliases deferred).
 - `src/verify/`: pure validation rules.
 - `src/agent/`: MCP-accessible `verify_recovery` tool and agent metadata.
 - `examples/`: sanitized test inputs, sample verification report.

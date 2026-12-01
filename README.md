@@ -13,14 +13,16 @@ After resetting a forgotten Proton Account password, a user may regain access to
 ## Idea in one minute
 
 1. **Enrollment:** Alice creates a small, purpose-labeled transaction (`TX1`) from her Concordium account on Testnet. From her functioning Proton mailbox, Alice sends Bob the transaction ID, explaining that Bob is her Proton recovery contact. Bob saves the email and transaction ID.
-2. **Recovery:** After a Proton password reset and starting Proton's contact-assisted recovery, Alice creates a second transaction (`TX2`) from **the same Concordium account**. Ideally, its payload commits to a fresh recovery request nonce.
+2. **Recovery:** After a Proton password reset and starting Proton's contact-assisted recovery, Alice creates a second transaction (`TX2`) from **the same Concordium account**. Its payload commits to a fresh challenge provided by Bob after he receives the Proton recovery notice.
 3. **Verification:** Alice sends Bob `TX2` from her re-accessible Proton mailbox. CPI checks both transactions: valid and finalized, expected payloads, same originating account, and `TX2` later than the recovery request. Bob uses this additional evidence when deciding whether to approve the request **inside Proton**.
 
 Concordium's `Register Data` transaction can store a small byte payload (maximum 256 bytes). We will not put Proton email addresses or identity attributes on-chain.
 
 ## Why an AI agent?
 
-A small CPI verifier agent will provide a structured verification tool and a human-readable report. The agent itself will be registered in the Concordium **Agent Registry** and expose a verifiable **Agent Card / badge**. A separate client/agent can check its badge using the hosted **Agent Registry MCP** service before accepting its verification results. Cryptographic checks are deterministic code, not LLM judgments.
+A small CPI verifier agent will provide a structured verification tool and a human-readable report. The agent itself will be registered in the Concordium **Agent Registry** and expose a verifiable **Agent Card / badge**. A separate client/agent can check its badge using the hosted **Agent Registry MCP** service before accepting its verification results.
+
+The CPI verifier agent uses deterministic cryptographic and blockchain checks. An optional LLM-based agent may invoke these checks and explain their results, but cannot override them.
 
 ## Core documentation
 
