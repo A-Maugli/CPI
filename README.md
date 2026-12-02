@@ -102,3 +102,14 @@ Example API JSON request:
 The registration transaction must predate the notification; the recovery transaction must postdate the notification and registration. The verifier checks exact raw payload bytes and identical originating account addresses. It is **evidence of account-control continuity**, not a fresh KYC proof, evidence of Proton ownership, proof of a previously unused challenge, or an instruction to approve a Proton recovery. Bob retains decision authority. Never put passwords, email contents, ID documents or other personal information in Register Data.
 
 `npm test` runs deterministic, offline tests without Concordium network calls or fees.
+
+## MCP agent-facing verification tool
+
+CPI includes a **local read-only MCP server** (`npm run mcp`) exposing
+`verify_recovery_evidence`. It uses the same on-chain `verify_recovery()`
+implementation as the browser's API. See [docs/MCP.md](docs/MCP.md) for
+installation, Inspector instructions and a real Testnet example.
+
+This is the operational tool endpoint, **not yet** a CIS-8004 registration,
+A2A Agent Card, or Verified by Concordium badge. Those follow after the
+MCP server has been tested by a client.

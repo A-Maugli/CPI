@@ -1,16 +1,17 @@
 {
   "name": "cpi",
   "version": "1.0.0",
-  "description": "**Trusted Recovery Verification Agent** \u00b7 Concordium Trusted Agents Hackathon 2026",
+  "description": "**Trusted Recovery Verification Agent** · Concordium Trusted Agents Hackathon 2026",
   "main": "index.js",
   "directories": {
     "doc": "docs"
   },
   "scripts": {
-    "test": "node --test test/test_verify_recovery.mjs",
+    "test": "node --test test/test_verify_recovery.mjs test/test_mcp_recovery.mjs",
     "start": "node src/index.mjs",
     "dev": "vite",
-    "api": "node src/api.mjs"
+    "api": "node src/api.mjs",
+    "mcp": "node src/mcp.mjs"
   },
   "repository": {
     "type": "git",
@@ -25,7 +26,9 @@
   "private": true,
   "dependencies": {
     "@concordium/browser-wallet-api-helpers": "^3.3.0",
-    "@concordium/web-sdk": "12.1.0"
+    "@concordium/web-sdk": "12.1.0",
+    "@modelcontextprotocol/server": "^2.0.0",
+    "zod": "^4.0.0"
   },
   "overrides": {
     "uuid": "11.1.1"

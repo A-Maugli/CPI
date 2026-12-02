@@ -1,0 +1,34 @@
+/** CPI Recovery Verification MCP server — local stdio transport, read-only. */
+import { McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import * as z from "zod/v4";
+import { pathToFileURL } from "node:url";
+import { callRecoveryVerifier } from "./mcp_recovery.mjs";
+
+export function createCpiMcpServer() {
+    const server = new McpServer({ name: "cpi-recovery-verifier", version: "1.0.0" });
+
+    server.registerTool("verify_recovery_evidence", {
+        title: "Verify CPI recovery evidence",
+        description: "Read-only verification on Concordium Testnet of CPI v1 TX1 registration and TX2 challenge response. " +
+            "Checks account-control continuity and caller-supplied Proton notice timestamp; " +
+            "does NOT authenticate a Proton notification, prove human identity, prevent challenge reuse, or approve recovery.",
+        inputSchema: z.object({
+            registration_tx_id: z.string().regex(/^[0-9a-fA-F]{64}$/).describe("TX1 registration transaction hash (64 hex characters)"),
+            recovery_tx_id: z.string().regex(/^[0-9a-fA-F]{64}$/).describe("TX2 recovery transaction hash (64 hex characters)"),
+            challenge: z.string().regex(/^[0-9a-f]{64}$/).describe("Bob's original 32-byte random challenge, lowercase hex"),
+            recovery_notification_time: z.string().describe("Bob-supplied Proton notification time, ISO 8601 with timezone (e.g. 2026-12-02T15:50:04.605Z)")
+        }),
+        annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true }
+    }, (args) => callRecoveryVerifier(args));   // Do not pass MCP's second handler argument (request context)
+                                                // to callRecoveryVerifier: its second parameter is a test lookup dependency.
+
+    return server;
+}
+
+// Only start the protocol process when invoked as the entry point.
+// This also permits importing the factory into tests without starting stdio.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+    await serveStdio(createCpiMcpServer);
+    console.error("CPI MCP server ready on stdio (Concordium Testnet, read-only)");
+}
