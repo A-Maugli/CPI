@@ -12,6 +12,7 @@
             margin: 40px auto;
             padding: 0 16px;
         }
+        input { max-width: 100%; box-sizing: border-box; padding: 8px; margin-bottom: 10px; }
         button {
             padding: 8px 14px;
             margin-right: 10px;
@@ -46,6 +47,11 @@
     <button id="register" disabled>Register Data</button>
 
     <p>Account: <span id="account">Not connected</span></p>
+
+    <h3>Check an existing transaction (no new CCD fee)</h3>
+    <input id="existing-tx" type="text" size="68"
+           placeholder="64-character Testnet transaction ID" />
+    <button id="check-existing" disabled>Verify TX-ID</button>
 
     <h3>Transaction status</h3>
 

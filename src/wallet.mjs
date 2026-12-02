@@ -1,4 +1,3 @@
-
 import {
     detectConcordiumProvider
 } from "@concordium/browser-wallet-api-helpers";
@@ -9,14 +8,6 @@ import {
 } from "@concordium/web-sdk";
 
 const REGISTER_TEXT = "CPI:V1:REGISTER";
-const EXPECTED_HEX = Array.from(
-    new TextEncoder().encode(REGISTER_TEXT),
-    b => b.toString(16).padStart(2, "0")
-).join("");
-
-const POLL_INTERVAL = 2000;
-const MAX_ATTEMPTS = 30;
-
 let provider = null;
 let account = null;
 
@@ -30,131 +21,78 @@ function setStatus(id, state, message) {
 
 function showError(error) {
     console.error("CPI error:", error);
-
-    const message = error instanceof Error
-        ? `${error.message}\n${error.stack ?? ""}`
-        : String(error);
-
-    $("error").textContent = message;
+    $("error").textContent = error instanceof Error
+        ? error.message
+        : String(error ?? "Wallet request was cancelled or failed");
 }
 
 function clearTransaction() {
     $("error").textContent = "";
     $("result").textContent = "";
-
     setStatus("submitted", "pending", "Submitted: Not started");
     setStatus("finalized", "pending", "Finalized: Not started");
     setStatus("verified", "pending", "Verified: Not started");
 }
 
-function sleep(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-async function fetchTransaction(txHash) {
-    const response = await fetch(
-        `/api/transaction/${encodeURIComponent(txHash)}`,
-        { cache: "no-store" }
-    );
-
-    const body = await response.json();
-
-    if (!response.ok) {
-        throw new Error(
-            `${body.error ?? "HTTP error"}: ${body.detail ?? response.status}`
-        );
-    }
-
-    return body;
-}
-
-async function verifyTransaction(txHash, expectedAccount) {
-    setStatus("finalized", "working", "Finalized: Waiting...");
+async function waitAndVerify(txHash, expectedAccount) {
+    setStatus("finalized", "working", "Finalized: Waiting for Concordium...");
     setStatus("verified", "pending", "Verified: Waiting...");
 
-    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-        const tx = await fetchTransaction(txHash);
-
-        if (tx.status === "finalized") {
-            if (!tx.success) {
-                throw new Error(
-                    "Transaction finalized, but execution failed"
-                );
-            }
-
-            setStatus(
-                "finalized",
-                "success",
-                `Finalized: Block ${tx.block_height}, ${tx.block_timestamp}`
-            );
-
-            const checks = {
-                sender: tx.sender === expectedAccount,
-                type: tx.transaction_type === "registerData",
-                payload: tx.registered_data_hex?.toLowerCase()
-                    === EXPECTED_HEX
-            };
-
-            $("result").textContent = JSON.stringify({
-                transaction_id: txHash,
-                sender: tx.sender,
-                transaction_type: tx.transaction_type,
-                block_timestamp: tx.block_timestamp,
-                registered_data_text: tx.registered_data_text,
-                checks
-            }, null, 2);
-
-            if (!Object.values(checks).every(Boolean)) {
-                throw new Error(
-                    "CPI verification failed:\n" +
-                    JSON.stringify(checks, null, 2)
-                );
-            }
-
-            setStatus(
-                "verified",
-                "success",
-                "Verified: Sender, transaction type and data match"
-            );
-            return;
-        }
-
-        if (tx.status !== "received" &&
-            tx.status !== "committed") {
-            throw new Error(
-                `Unexpected transaction status: ${tx.status}`
-            );
-        }
-
-        setStatus(
-            "finalized",
-            "working",
-            `Finalized: ${tx.status} (check ${attempt}/${MAX_ATTEMPTS})`
-        );
-
-        await sleep(POLL_INTERVAL);
+    const url = `/api/transaction/${encodeURIComponent(txHash)}/wait` +
+        `?sender=${encodeURIComponent(expectedAccount)}`;
+    const response = await fetch(url, { cache: "no-store" });
+    const contentType = response.headers.get("content-type") ?? "";
+    if (!contentType.includes("application/json")) {
+        throw new Error(`CPI API returned ${contentType || "unknown content type"} instead of JSON (HTTP ${response.status})`);
+    }
+    const tx = await response.json();
+    if (response.status === 202) {
+        setStatus("finalized", "working", "Finalized: Not yet confirmed; retry verification later");
+        setStatus("verified", "pending", "Verified: Pending finalization");
+        $("result").textContent = JSON.stringify(tx, null, 2);
+        return;
+    }
+    if (!response.ok) {
+        throw new Error(`${tx.error ?? "API error"}: ${tx.detail ?? response.status}`);
+    }
+    if (tx.status !== "finalized") {
+        throw new Error(`Unexpected transaction status: ${tx.status}`);
+    }
+    if (!tx.success) {
+        setStatus("finalized", "success", `Finalized: Block ${tx.block_height} (execution failed)`);
+        setStatus("verified", "failed", "Verified: Transaction execution failed");
+        $("result").textContent = JSON.stringify(tx, null, 2);
+        return;
     }
 
-    throw new Error(
-        "Finalization was not confirmed within the polling limit. " +
-        "The transaction may still finalize. Check its ID later."
-    );
+    setStatus("finalized", "success", `Finalized: Block ${tx.block_height}, ${tx.block_timestamp}`);
+    $("result").textContent = JSON.stringify(tx, null, 2);
+    if (!tx.verified) {
+        setStatus("verified", "failed", "Verified: Sender, transaction type or payload mismatch");
+        return;
+    }
+    setStatus("verified", "success", "Verified: Sender, transaction type and data match");
+}
+
+async function checkExistingTransaction(txHash) {
+    if (!account) throw new Error("Connect your wallet first");
+    if (!/^[0-9a-fA-F]{64}$/.test(txHash)) {
+        throw new Error("Transaction ID must be 64 hexadecimal characters");
+    }
+    clearTransaction();
+    setStatus("submitted", "success", `Submitted: ${txHash} (existing TX-ID)`);
+    await waitAndVerify(txHash, account);
 }
 
 $("connect").addEventListener("click", async () => {
     $("error").textContent = "";
-
     try {
         provider = await detectConcordiumProvider(10000);
         account = await provider.connect();
-
-        if (!account) {
-            throw new Error("Wallet returned no account");
-        }
-
+        if (!account) throw new Error("Wallet returned no account");
         $("account").textContent = account;
         $("register").disabled = false;
-
+        $("check-existing").disabled = false;
     } catch (error) {
         showError(error);
     }
@@ -163,62 +101,43 @@ $("connect").addEventListener("click", async () => {
 $("register").addEventListener("click", async () => {
     $("register").disabled = true;
     clearTransaction();
-
-    let txHash;
-
+    let txHash = null;
     try {
-        if (!provider || !account) {
-            throw new Error("Wallet is not connected");
-        }
-
-        const data = new TextEncoder().encode(REGISTER_TEXT);
-
-        setStatus(
-            "submitted",
-            "working",
-            "Submitted: Waiting for wallet approval..."
-        );
-
+        if (!provider || !account) throw new Error("Wallet is not connected");
+        setStatus("submitted", "working", "Submitted: Waiting for wallet approval...");
         txHash = await provider.sendTransaction(
             account,
             AccountTransactionType.RegisterData,
-            { data: new DataBlob(data) }
+            { data: new DataBlob(new TextEncoder().encode(REGISTER_TEXT)) }
         );
-
-        setStatus(
-            "submitted",
-            "success",
-            `Submitted: ${txHash}`
-        );
-
-        $("result").textContent =
-            `Transaction ID:\n${txHash}\n\n` +
-            `Explorer:\nhttps://ccdexplorer.io/testnet/transaction/${txHash}`;
-
-        await verifyTransaction(txHash, account);
-
+        setStatus("submitted", "success", `Submitted: ${txHash}`);
+        $("result").textContent = `Transaction ID: ${txHash}\nhttps://ccdexplorer.io/testnet/transaction/${txHash}`;
+        await waitAndVerify(txHash, account);
     } catch (error) {
         showError(error);
-
         if (!txHash) {
-            setStatus(
-                "submitted",
-                "failed",
-                "Submitted: Wallet request failed or was cancelled"
-            );
+            setStatus("submitted", "failed", "Submitted: Wallet request failed or was cancelled");
         } else {
-            const status = $("finalized").classList.contains("success")
-                ? "verified"
-                : "finalized";
-
-            setStatus(
-                status,
-                "failed",
-                `${status === "verified" ? "Verified" : "Finalized"}: Error`
-            );
+            if (!$("finalized").classList.contains("success")) {
+                setStatus("finalized", "working", "Finalized: Could not confirm (transaction may still finalize)");
+            }
+            if (!$("verified").classList.contains("failed")) {
+                setStatus("verified", "pending", "Verified: Not completed");
+            }
         }
-
     } finally {
         $("register").disabled = false;
+    }
+});
+
+$("check-existing").addEventListener("click", async () => {
+    $("check-existing").disabled = true;
+    try {
+        const txHash = $("existing-tx").value.trim();
+        await checkExistingTransaction(txHash);
+    } catch (error) {
+        showError(error);
+    } finally {
+        $("check-existing").disabled = false;
     }
 });
