@@ -1,0 +1,62 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { verify_recovery } from "../src/verify_recovery.mjs";
+import { createChallenge, recoveryPayload, textHex, REGISTER_PAYLOAD } from "../src/recovery_protocol.mjs";
+
+const tx1 = "1".repeat(64);
+const tx2 = "2".repeat(64);
+const challenge = "ab".repeat(32);
+const sender = "4HHsFVpw74SUfzrZSZB4gJEbA6TK53c5oYmUVD4s6ZURFj1Ea3";
+const notice = "2026-12-01T22:00:00Z";
+const registration = {status:"finalized",success:true,sender,transaction_type:"registerData",
+    block_timestamp:"2026-11-30T12:00:00Z",registered_data_hex:textHex(REGISTER_PAYLOAD)};
+const recovery = {status:"finalized",success:true,sender,transaction_type:"registerData",
+    block_timestamp:"2026-12-01T22:10:00Z",registered_data_hex:textHex(recoveryPayload(challenge))};
+
+function lookup(reg=registration, rec=recovery) {
+    return async id => id === tx1 ? reg : id === tx2 ? rec : undefined;
+}
+
+test("Bob's generated challenge is 32 random bytes in lowercase hex", () => {
+    const value = createChallenge();
+    assert.match(value, /^[0-9a-f]{64}$/);
+    assert.notEqual(value, createChallenge());
+});
+
+test("valid independent on-chain evidence passes", async () => {
+    const result = await verify_recovery(tx1, tx2, challenge, notice, lookup());
+    assert.equal(result.verified, true);
+    assert.deepEqual(result.failed_checks, []);
+});
+
+test("incorrect challenge fails", async () => {
+    const result = await verify_recovery(tx1, tx2, "cd".repeat(32), notice, lookup());
+    assert.equal(result.verified, false);
+    assert.deepEqual(result.failed_checks, ["recovery_payload"]);
+});
+
+test("different sender fails", async () => {
+    const result = await verify_recovery(tx1, tx2, challenge, notice, lookup(registration, {...recovery,sender:"another"}));
+    assert.equal(result.checks.same_sender, false);
+});
+
+test("recovery before notice fails", async () => {
+    const result = await verify_recovery(tx1, tx2, challenge, "2026-12-01T22:20:00Z", lookup());
+    assert.equal(result.checks.recovery_after_notification, false);
+});
+
+test("failed or unfinalized transaction fails", async () => {
+    const result = await verify_recovery(tx1, tx2, challenge, notice, lookup(registration, {...recovery,status:"received",success:false}));
+    assert.equal(result.verified, false);
+    assert.equal(result.checks.recovery_finalized, false);
+});
+
+test("CBOR-encoded register payload fails closed", async () => {
+    const result = await verify_recovery(tx1, tx2, challenge, notice, lookup({...registration,registered_data_hex:"6f"+registration.registered_data_hex},recovery));
+    assert.equal(result.checks.registration_payload, false);
+});
+
+test("invalid challenge and missing timezone rejected", async () => {
+    await assert.rejects(verify_recovery(tx1,tx2,"hello",notice,lookup()),/Challenge/);
+    await assert.rejects(verify_recovery(tx1,tx2,challenge,"2026-12-01T22:00:00",lookup()),/timezone/);
+});

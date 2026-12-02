@@ -43,7 +43,7 @@ This is a user-facing **workflow**, not a promise of an existing Concordium or P
 5. Alice sends Bob an email **from `user_proton_email` to `recovery_user_proton_email`**, including the **TX1 transaction ID**, network (`testnet`), a short explanation, and instructions to retain the message. Bob can inspect TX1 independently in CCDExplorer.
 6. Bob retains the original enrollment email containing TX1’s transaction ID.
 
-**MVP TX1 payload, version 1 (illustrative ASCII):** `CPI:V1:REGISTER:<random_id>`.
+**MVP TX1 payload, version 1 (exact raw UTF-8 bytes):** `CPI:V1:REGISTER`. The earlier CLI-created CBOR payload is intentionally rejected by v1 verification.
 
 **No Proton email address, ID document number, identity object, or raw personal data is placed on-chain.**
 
@@ -57,7 +57,7 @@ This is a user-facing **workflow**, not a promise of an existing Concordium or P
 6. Alice sends Bob a new email from her Proton address with the **TX2 transaction ID** and verification instructions.
 7. Bob uses CPI Verifier (or a trusted third-party verifier) to validate TX1, TX2 and the recovery challenge, then decides whether to approve the request in Proton's own interface.
 
-**MVP TX2 payload, version 1 (illustrative ASCII):** `CPI:V1:RECOVER:<challenge>` (or a digest of a defined challenge encoding). Bob checks the exact challenge he created.
+**MVP TX2 payload, version 1 (exact raw UTF-8 bytes):** `CPI:V1:RECOVER:` followed immediately by Bob's 32-byte random challenge as **64 lowercase hexadecimal characters**. No separators, email addresses, or Proton tokens are included. Bob checks the exact challenge he created. The register-data transaction serializes the payload with its own length prefix, but the on-chain registered data is exactly these UTF-8 bytes.
 
 **Do not place Proton recovery secrets, recovery links, reusable access tokens or account reset tokens on-chain.** Bob’s independently generated challenge binds the evidence to his current recovery decision; a public or predictable value from the Proton notification alone is insufficient.
 

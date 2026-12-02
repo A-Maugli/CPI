@@ -60,3 +60,21 @@ Submission: public repository, project description, demo video (max 3 min), CCDE
 ## License
 
 MIT License — see [LICENSE](LICENSE). You may use, modify, distribute, and commercialize this project, provided the copyright and license notices are preserved.
+
+## CPI v1 verification core (development)
+
+`src/verify_recovery.mjs` verifies **two finalized Register Data transactions**
+from the same exact Testnet sender address, the fixed raw UTF-8 registration
+marker, Bob's 32-byte challenge encoded as 64 lowercase hex characters, and
+TX2's block timestamp after TX1 and Bob's trusted Proton notification time.
+The verifier is **stateless**; Bob must ensure the challenge is fresh and approve
+only one Proton request for it. No email addresses or Proton links are on-chain.
+
+Run offline unit tests (no blockchain fees):
+
+```bash
+npm test
+```
+
+`verify_recovery()` is a reusable module. CLI, HTTP and MCP adapters for this
+operation have not yet been added.

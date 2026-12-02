@@ -1,13 +1,13 @@
 {
   "name": "cpi",
   "version": "1.0.0",
-  "description": "**Trusted Recovery Verification Agent** · Concordium Trusted Agents Hackathon 2026",
+  "description": "**Trusted Recovery Verification Agent** \u00b7 Concordium Trusted Agents Hackathon 2026",
   "main": "index.js",
   "directories": {
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test test/test_verify_recovery.mjs",
     "start": "node src/index.mjs",
     "dev": "vite",
     "api": "node src/api.mjs"
