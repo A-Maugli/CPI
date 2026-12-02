@@ -8,7 +8,7 @@
     <style>
         body {
             font-family: system-ui, sans-serif;
-            max-width: 800px;
+            max-width: 960px;
             margin: 40px auto;
             padding: 0 16px;
         }
@@ -73,6 +73,35 @@
     <h3>Errors</h3>
     <pre id="error"></pre>
 
+    <hr>
+    <h2>CPI Recovery — Alice and Bob</h2>
+    <p>Bob can generate a challenge and verify public Testnet transactions without connecting any wallet.</p>
+
+    <h3>Bob: Generate a recovery challenge</h3>
+    <button id="create-challenge">Generate 32-byte challenge</button>
+    <p>The generated challenge appears in Bob's verification form below. Save it together with the recovery request.</p>
+    <p>Only proceed after receiving Proton's genuine recovery request. Bob retains the challenge and notification timestamp.</p>
+
+    <h3>Alice: Submit TX2 (Testnet CCD fee)</h3>
+    <button id="connect-recovery-wallet">Connect Alice's wallet</button>
+    <p>Account: <span id="recovery-account">Not connected</span></p>
+    <input id="alice-challenge" size="75" placeholder="Paste Bob's 64-character challenge" />
+    <button id="submit-recovery" disabled>Submit TX2</button>
+    <p id="recovery-tx-status">Not started</p>
+    <pre id="recovery-tx-result"></pre>
+
+    <h3>Bob: Verify recovery evidence (no wallet, no CCD fee)</h3>
+    <p><label for="bob-challenge">Bob's challenge (64 lowercase hexadecimal characters):</label></p>
+    <p><input id="bob-challenge" size="75" placeholder="Generate above or paste an existing challenge" autocomplete="off" spellcheck="false" /></p>
+    <p><input id="registration-tx-id" size="75" placeholder="TX1 registration transaction ID" /></p>
+    <p><input id="recovery-tx-id" size="75" placeholder="TX2 recovery transaction ID" /></p>
+    <p><input id="recovery-notice-time" size="45" placeholder="Proton notification time, e.g. 2026-12-02T14:00:00+01:00" /></p>
+    <button id="verify-recovery">Verify TX1 + TX2</button>
+    <p id="recovery-verification-status">Not checked</p>
+    <pre id="recovery-verification-result"></pre>
+    <p id="recovery-error" style="color: #b42318; white-space: pre-wrap"></p>
+
     <script type="module" src="/src/wallet.mjs"></script>
+    <script type="module" src="/src/wallet_recovery.mjs"></script>
 </body>
 </html>

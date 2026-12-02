@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { TransactionHash } from "@concordium/web-sdk";
 import { client } from "./concordium.mjs";
 import { get_signer } from "./get_signer.mjs";
+import { verify_recovery } from "./verify_recovery.mjs";
 
 const PORT = 3001;
 const WAIT_TIMEOUT_MS = 60_000;
@@ -29,11 +30,63 @@ function verifyRegistration(tx, expectedSender) {
     };
 }
 
+const MAX_BODY_BYTES = 4096;
+
+async function readJsonBody(req) {
+    const parts = [];
+    let size = 0;
+    for await (const chunk of req) {
+        size += chunk.length;
+        if (size > MAX_BODY_BYTES) throw new Error("Request body too large");
+        parts.push(chunk);
+    }
+    let data;
+    try {
+        data = JSON.parse(Buffer.concat(parts).toString("utf8"));
+    } catch {
+        throw new Error("Invalid JSON body");
+    }
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+        throw new Error("Expected a JSON object");
+    }
+    return data;
+}
+
 const server = createServer(async (req, res) => {
     const url = new URL(req.url, "http://localhost");
     const match = url.pathname.match(
         /^\/api\/transaction\/([0-9a-fA-F]{64})(\/wait)?$/
     );
+
+    if (url.pathname === "/api/recovery/verify" && req.method === "POST") {
+        let body;
+        try {
+            body = await readJsonBody(req);
+            // Fail on malformed data before attempting blockchain calls.
+            if (!["registration_tx_id", "recovery_tx_id", "challenge", "recovery_notification_time"]
+                .every(key => typeof body[key] === "string")) {
+                throw new Error("Expected registration_tx_id, recovery_tx_id, challenge, recovery_notification_time as strings");
+            }
+        } catch (error) {
+            return respond(res, 400, { error: error.message });
+        }
+        try {
+            const result = await verify_recovery(
+                body.registration_tx_id,
+                body.recovery_tx_id,
+                body.challenge,
+                body.recovery_notification_time
+            );
+            return respond(res, 200, result);
+        } catch (error) {
+            // Distinguish invalid inputs from a failure of blockchain lookup.
+            if (/^(Invalid|Registration and recovery|Challenge must|Recovery notice time)/.test(error.message)) {
+                return respond(res, 400, { error: error.message });
+            }
+            console.error("Recovery verification error:", error);
+            return respond(res, 502, { error: "Concordium transaction lookup failed", detail: error.message });
+        }
+    }
 
     if (req.method !== "GET" || !match) {
         return respond(res, 404, { error: "Unknown API endpoint" });

@@ -56,6 +56,7 @@ export async function verify_recovery(
         recovery_payload: recovery?.registered_data_hex?.toLowerCase() === expectedRecoveryHex,
         same_sender: typeof registration?.sender === "string" && registration.sender.length > 0 &&
             registration.sender === recovery?.sender,
+        registration_before_notification: Number.isFinite(validRegistrationTime) && validRegistrationTime < noticeMillis,
         registration_before_recovery: Number.isFinite(validRegistrationTime) &&
             Number.isFinite(validRecoveryTime) && validRecoveryTime > validRegistrationTime,
         recovery_after_notification: Number.isFinite(validRecoveryTime) && validRecoveryTime > noticeMillis

@@ -78,3 +78,27 @@ npm test
 
 `verify_recovery()` is a reusable module. CLI, HTTP and MCP adapters for this
 operation have not yet been added.
+
+## Recovery demo (TX1 + TX2)
+
+Start the API (`npm run api`) and Vite (`npm run dev`) in separate terminals.
+The web UI includes three independent steps:
+
+1. Bob receives a legitimate Proton recovery notification and generates a new 32-byte challenge (64 lowercase hexadecimal characters). Bob saves the challenge and the notification time **with its time-zone offset**.
+2. Alice pastes Bob's challenge and connects her **original Testnet account**. Alice submits the raw UTF-8 payload `CPI:V1:RECOVER:<challenge>` using Register Data; this costs Testnet CCD. Alice gives Bob the TX2 ID.
+3. Bob, **without connecting a wallet**, enters TX1, TX2, the challenge and the notification timestamp and clicks Verify. The API `POST /api/recovery/verify` reads blockchain evidence and reports individual checks plus `verified`.
+
+Example API JSON request:
+
+```json
+{
+  "registration_tx_id": "<64 hex characters>",
+  "recovery_tx_id": "<64 hex characters>",
+  "challenge": "<64 lowercase hex characters>",
+  "recovery_notification_time": "2026-12-02T14:00:00+01:00"
+}
+```
+
+The registration transaction must predate the notification; the recovery transaction must postdate the notification and registration. The verifier checks exact raw payload bytes and identical originating account addresses. It is **evidence of account-control continuity**, not a fresh KYC proof, evidence of Proton ownership, proof of a previously unused challenge, or an instruction to approve a Proton recovery. Bob retains decision authority. Never put passwords, email contents, ID documents or other personal information in Register Data.
+
+`npm test` runs deterministic, offline tests without Concordium network calls or fees.

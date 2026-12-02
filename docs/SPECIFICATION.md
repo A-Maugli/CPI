@@ -149,3 +149,18 @@ The display `From:` address alone can be spoofed. Repeating an `email_sender` fi
 - CPI verifies evidence for Bob; **Bob decides**, and Proton performs the actual recovery.
 - CPI does not decrypt old Proton mail or restore an encryption key.
 - Neither Proton account ownership nor acceptance as Proton recovery contact is established solely by a Concordium transaction.
+
+### HTTP verification integration (CPI v1 demo)
+
+`POST /api/recovery/verify` accepts `registration_tx_id`, `recovery_tx_id`,
+`challenge` and `recovery_notification_time` (ISO 8601 with explicit timezone).
+No wallet connection is necessary to call this endpoint.
+
+The verifier enforces exact `CPI:V1:REGISTER` and
+`CPI:V1:RECOVER:<64 lowercase hex characters>` raw UTF-8 data,
+finalization, execution success, matching senders, and chronological ordering:
+TX1 before Bob's Proton notification, TX2 after that notification.
+It returns individual check results and `failed_checks` for inspection.
+
+A successful result does not authorize Proton recovery by itself: Bob must
+validate the Proton request independently and decide whether to approve it.

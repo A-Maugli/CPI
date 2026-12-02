@@ -60,3 +60,9 @@ test("invalid challenge and missing timezone rejected", async () => {
     await assert.rejects(verify_recovery(tx1,tx2,"hello",notice,lookup()),/Challenge/);
     await assert.rejects(verify_recovery(tx1,tx2,challenge,"2026-12-01T22:00:00",lookup()),/timezone/);
 });
+
+
+test("registration must predate Proton recovery notification", async () => {
+    const result = await verify_recovery(tx1, tx2, challenge, "2026-11-29T22:00:00Z", lookup());
+    assert.equal(result.checks.registration_before_notification, false);
+});
