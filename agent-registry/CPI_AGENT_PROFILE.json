@@ -1,0 +1,31 @@
+{
+  "name": "CPI Recovery Verification Agent",
+  "description": "Read-only verification of Concordium Testnet evidence for Proton contact-assisted recovery. Checks two finalized RegisterData transactions, the same Concordium sender, the registered payload, Bob's challenge and transaction chronology. Does not authenticate Proton notifications, establish natural-person identity, or approve recovery.",
+  "version": "0.1.0",
+  "owner_account_candidate": "4HHsFVpw74SUfzrZSZB4gJEbA6TK53c5oYmUVD4s6ZURFj1Ea3",
+  "network": "testnet",
+  "repository": "https://github.com/A-Maugli/CPI",
+  "documentation": "https://github.com/A-Maugli/CPI/blob/main/docs/MCP.md",
+  "skills": [
+    {
+      "id": "verify_recovery_evidence",
+      "name": "Verify recovery evidence",
+      "description": "Check finalized TX1/TX2 RegisterData transactions for account-control continuity and the exact recovery challenge, with a caller-provided notification timestamp.",
+      "tags": ["concordium", "testnet", "recovery", "verification", "proton", "mcp"]
+    }
+  ],
+  "input_schema": {
+    "registration_tx_id": "64 lowercase or uppercase hexadecimal characters",
+    "recovery_tx_id": "64 lowercase or uppercase hexadecimal characters",
+    "challenge": "64 lowercase hexadecimal characters, supplied by Bob",
+    "recovery_notification_time": "ISO-8601 timestamp supplied by Bob; not authenticated by CPI"
+  },
+  "service_status": {
+    "local_mcp_transport": "stdio",
+    "public_mcp_endpoint": null,
+    "public_a2a_endpoint": null,
+    "agent_card_public_url": null,
+    "cis8004_token_id": null,
+    "badge_token_address": null
+  }
+}
