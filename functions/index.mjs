@@ -48,7 +48,8 @@ export const mcp = onRequest(
         maxInstances: 2,
         concurrency: 10,
         timeoutSeconds: 60,
-        cors: false
+        cors: false,
+        invoker: "public"
     },
 
     async (req, res) => {
