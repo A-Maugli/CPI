@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Concordium MCP Transaction Signer</title>
+
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+            background: #f5f6f8;
+            color: #222;
+        }
+
+        section {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            box-sizing: border-box;
+            width: 100%;
+            height: 300px;
+            font-family: monospace;
+            font-size: 13px;
+            padding: 10px;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            background: #f1f3f5;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px 18px;
+            margin: 5px 5px 5px 0;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .warning {
+            color: #a06000;
+        }
+
+        .network {
+            color: #16803c;
+            font-weight: bold;
+        }
+
+        #sign {
+            background: #1769aa;
+            color: white;
+            border: 0;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Concordium MCP Transaction Signer</h1>
+
+    <p class="network">TESTNET ONLY</p>
+
+    <section>
+        <h2>1. Connect wallet</h2>
+
+        <button id="connect">
+            Connect Concordium Wallet
+        </button>
+
+        <pre id="wallet">Not connected.</pre>
+    </section>
+
+    <section>
+        <h2>2. MCP transaction builder result</h2>
+
+        <p>Paste the complete JSON result of an MCP
+           transaction builder.</p>
+
+        <textarea id="input"
+                  spellcheck="false"
+                  placeholder="Paste MCP result here..."></textarea>
+
+        <button id="validate">Validate &amp; Prepare</button>
+    </section>
+
+    <section>
+        <h2>3. Transaction preview</h2>
+
+        <pre id="preview">No transaction prepared.</pre>
+
+        <p class="warning">
+            Only sign transactions whose binary parameters
+            you have independently reviewed.
+            The generic ByteArray schema does not establish
+            the meaning of the contract parameters.
+        </p>
+
+        <label>
+            <input id="confirm" type="checkbox">
+            I have reviewed the transaction and its parameters.
+        </label>
+
+        <br><br>
+
+        <button id="sign" disabled>
+            Sign &amp; Send via Concordium Wallet
+        </button>
+    </section>
+
+    <section>
+        <h2>4. Result</h2>
+
+        <pre id="result">No transaction submitted.</pre>
+
+        <div id="resultlinks"></div>
+    </section>
+
+    <script type="module" src="./signer.mjs"></script>
+
+</body>
+</html>

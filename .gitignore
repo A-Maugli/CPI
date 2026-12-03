@@ -13,3 +13,5 @@ coverage/
 *.pfx
 # Generated Firebase deployment sources
 /functions/src/
+# Firebase local deployment cache
+/.firebase/
