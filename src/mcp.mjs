@@ -26,9 +26,16 @@ export function createCpiMcpServer() {
     return server;
 }
 
+async function startStdio() {
+    await serveStdio(createCpiMcpServer);
+    console.error("CPI MCP server ready on stdio (Concordium Testnet, read-only)");
+}
+
 // Only start the protocol process when invoked as the entry point.
 // This also permits importing the factory into tests without starting stdio.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-    await serveStdio(createCpiMcpServer);
-    console.error("CPI MCP server ready on stdio (Concordium Testnet, read-only)");
+    startStdio().catch(error => {
+        console.error("CPI MCP startup failed:", error);
+        process.exitCode = 1;
+    });
 }
