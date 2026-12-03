@@ -2,3 +2,5 @@
 *.md text eol=lf
 *.json text eol=lf
 *.mjs text eol=lf
+# Preserve the exact bytes of the Concordium Agent Card.
+public/.well-known/agent-card.json -text

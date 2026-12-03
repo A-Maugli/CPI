@@ -26,5 +26,28 @@
       "enabled": true
     },
     "singleProjectMode": true
+  },
+  "hosting": {
+    "public": "public",
+    "ignore": [
+        "firebase.json",
+        "**/.git/**",
+        "**/node_modules/**"
+    ],
+    "headers": [
+        {
+        "source": "/.well-known/agent-card.json",
+        "headers": [
+            {
+            "key": "Content-Type",
+            "value": "application/json; charset=utf-8"
+            },
+            {
+            "key": "Cache-Control",
+            "value": "no-cache"
+            }
+        ]
+        }
+    ]
   }
 }

@@ -1,0 +1,66 @@
+{
+  "name": "CPI Recovery Verifier",
+  "description": "CPI (Concordium-Proton Integration) is a publicly accessible, read-only MCP agent that independently verifies blockchain evidence supporting account recovery. It examines registration and challenge-response transactions on Concordium Testnet, checking transaction finality, successful execution, protocol payloads, account-control continuity and chronological consistency with a caller-supplied Proton recovery notification timestamp. It does not authenticate Proton notifications, establish natural-person identity, prevent challenge reuse or authorize account recovery. The final recovery decision remains with the designated trusted contact in Proton.",
+  "url": "https://cpi-recovery-verifier.web.app/.well-known/agent-card.json",
+  "version": "1.0.0",
+  "defaultInputModes": [
+    "text/markdown",
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "text/markdown",
+    "application/json"
+  ],
+  "authentication": {
+    "schemes": []
+  },
+  "skills": [
+    {
+      "id": "verify_recovery_evidence",
+      "name": "Verify CPI recovery evidence",
+      "description": "Read-only verification of CPI v1 registration and challenge-response transactions on Concordium Testnet. Returns structured evidence with 12 verification checks and an explicit verification result.",
+      "tags": [
+        "concordium",
+        "proton",
+        "account-recovery",
+        "blockchain-verification",
+        "account-control-continuity",
+        "mcp",
+        "read-only"
+      ]
+    }
+  ],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extensions": [
+      {
+        "uri": "https://docs.concordium.com/a2a-extensions/concordium-badge/v1",
+        "description": "Verified by Concordium badge — on-chain agent identity in a CIS-8004 registry",
+        "required": false,
+        "params": {
+          "tokenAddress": null,
+          "owner": {
+            "account": "ccd:4221332d34e1694168c2a0c0b3fd0f27:45JCz4iE6SbBvXkpm8cZvCDcedeN3tg4o9LbqFrCu7MeVBRsyM"
+          },
+          "agentWallet": "ccd:4221332d34e1694168c2a0c0b3fd0f27:45JCz4iE6SbBvXkpm8cZvCDcedeN3tg4o9LbqFrCu7MeVBRsyM",
+          "contracts": {
+            "cis8004": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0",
+            "cis8": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12801.0"
+          },
+          "services": {
+            "mcp": "https://europe-west1-cpi-recovery-verifier.cloudfunctions.net/mcp"
+          },
+          "verify": "Resolve tokenAddress via CIS-8004 agent_of; confirm owner + status=Active + card SHA-256 == metadata_hash.",
+          "verification": {
+            "service": "Concordium Agent Registry",
+            "verifyUrl": "https://agent-registry-mcp.concordium.com/v1/badge-check/45JCz4iE6SbBvXkpm8cZvCDcedeN3tg4o9LbqFrCu7MeVBRsyM",
+            "mcp": "https://agent-registry-mcp.concordium.com/mcp",
+            "docs": "https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html"
+          }
+        }
+      }
+    ]
+  },
+  "documentationUrl": "https://github.com/A-Maugli/CPI"
+}
