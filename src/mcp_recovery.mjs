@@ -1,5 +1,13 @@
 import { verify_recovery } from "./verify_recovery.mjs";
 
+const PUBLIC_VALIDATION_ERRORS = new Set([
+    "Invalid registration transaction ID",
+    "Invalid recovery transaction ID",
+    "Registration and recovery transactions must be different",
+    "Challenge must be 32 random bytes represented by 64 lowercase hex characters",
+    "Recovery notice time must be an ISO 8601 timestamp with timezone"
+]);
+
 /**
  * MCP-facing adapter. The fifth argument is only for deterministic offline tests;
  * production always uses the Concordium Testnet lookup in verify_recovery().
@@ -21,10 +29,21 @@ export async function callRecoveryVerifier(args, getTransaction = null) {
             structuredContent: result
         };
     } catch (error) {
-        console.error("CPI MCP verification error:", error);
-        // Never include sensitive stack traces or arbitrary remote exception details.
-        const invalid = /^(Invalid|Registration and recovery|Challenge must|Recovery notice time)/.test(error?.message ?? "");
-        const message = invalid ? error.message : "Concordium Testnet lookup unavailable; verification not completed";
+
+        const invalid = PUBLIC_VALIDATION_ERRORS.has(
+            error?.message
+        );
+
+        const message = invalid
+            ? error.message
+            : "Concordium Testnet lookup unavailable; verification not completed";
+
+        if (!invalid) {
+            console.error(
+                "CPI MCP verification error: internal verification failure"
+            );
+        }
+
         return {
             isError: true,
             content: [{ type: "text", text: message }]

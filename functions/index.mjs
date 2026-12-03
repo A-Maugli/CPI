@@ -28,6 +28,14 @@ const handler = createMcpHandler(
 
 const nodeHandler = toNodeHandler(handler);
 
+const MAX_REQUEST_SIZE = 16 * 1024;
+
+const allowedOrigins = new Set();
+
+if (process.env.FUNCTIONS_EMULATOR === "true") {
+    allowedOrigins.add("http://127.0.0.1:6274");
+    allowedOrigins.add("http://localhost:6274");
+}
 
 // Firebase HTTPS endpoint.
 
@@ -39,16 +47,46 @@ export const mcp = onRequest(
         minInstances: 0,
         maxInstances: 2,
         concurrency: 10,
-        timeoutSeconds: 60
+        timeoutSeconds: 60,
+        cors: false
     },
 
     async (req, res) => {
 
-        await nodeHandler(
-            req,
-            res,
-            req.body
-        );
+        // Validate HTTP Origin.
+        const origin = req.headers["origin"];
 
+        if (origin !== undefined &&
+            !allowedOrigins.has(origin)) {
+
+            res.status(403).send("Forbidden origin");
+            return;
+        }
+
+        // Limit the incoming request body.
+        if (req.rawBody &&
+            req.rawBody.length > MAX_REQUEST_SIZE) {
+
+            res.status(413).send("Request body too large");
+            return;
+        }
+
+        // Delegate MCP communication to the SDK.
+        try {
+
+            await nodeHandler(req, res, req.body);
+
+        } catch (error) {
+
+            console.error("CPI HTTP handler failed", {
+                errorType: error?.name ?? "UnknownError"
+            });
+
+            if (!res.headersSent) {
+                res.status(500).send("Internal server error");
+            } else if (!res.writableEnded) {
+                res.end();
+            }
+        }
     }
 );

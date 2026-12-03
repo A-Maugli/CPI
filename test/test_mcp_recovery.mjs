@@ -44,3 +44,25 @@ test("MCP adapter reports inaccessible blockchain without leaking internal error
     assert.match(result.content[0].text, /lookup unavailable/);
     assert.doesNotMatch(result.content[0].text, /sensitive/);
 });
+
+test("Internal errors beginning with Invalid are not exposed", async () => {
+
+    const result = await callRecoveryVerifier(
+        args,
+        async () => {
+            throw new Error("Invalid internal configuration: sensitive detail");
+        }
+    );
+
+    assert.equal(result.isError, true);
+
+    assert.match(
+        result.content[0].text,
+        /lookup unavailable/
+    );
+
+    assert.doesNotMatch(
+        result.content[0].text,
+        /sensitive/
+    );
+});
