@@ -20,7 +20,7 @@ sequenceDiagram
     A->>P: Reset password using separate recovery method
     A->>P: Request contact-assisted data recovery
     P->>B: Genuine Proton recovery notification
-    B->>B: Generate fresh random challenge; retain sent message
+    B->>B: Generate fresh random challenge and retain sent message
     B->>A: Send Bob-generated challenge through established channel
     A->>W: Request CPI RECOVER tx with challenge
     W->>C: Signed TX2 from account A
