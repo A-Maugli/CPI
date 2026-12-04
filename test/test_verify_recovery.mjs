@@ -18,13 +18,23 @@ const challenge = "ab".repeat(32);
 const sender = "4HHsFVpw74SUfzrZSZB4gJEbA6TK53c5oYmUVD4s6ZURFj1Ea3";
 const notice = "2026-12-01T22:00:00Z";
 const registration = {status:"finalized",success:true,sender,transaction_type:"registerData",
-    block_timestamp:"2026-11-30T12:00:00Z",registered_data_hex:textHex(REGISTER_PAYLOAD)};
+    block_timestamp:"2026-11-30T12:00:00Z",registered_data_hex:"4350493a56313a5245474953544552"};
 const recovery = {status:"finalized",success:true,sender,transaction_type:"registerData",
-    block_timestamp:"2026-12-01T22:10:00Z",registered_data_hex:textHex(recoveryPayload(challenge))};
+    block_timestamp:"2026-12-01T22:10:00Z",registered_data_hex:"4350493a56313a5245434f5645523a" + "6162".repeat(32)};
 
 function lookup(reg=registration, rec=recovery) {
     return async id => id === tx1 ? reg : id === tx2 ? rec : undefined;
 }
+
+test("CPI v1 registration payload preserves the specified bytes", () => {
+    assert.equal(REGISTER_PAYLOAD, "CPI:V1:REGISTER");
+    assert.equal(textHex(REGISTER_PAYLOAD), registration.registered_data_hex);
+});
+
+test("CPI v1 recovery payload preserves the specified bytes", () => {
+    assert.equal(recoveryPayload(challenge), "CPI:V1:RECOVER:" + challenge);
+    assert.equal(textHex(recoveryPayload(challenge)), recovery.registered_data_hex);
+});
 
 test("Bob's generated challenge is 32 random bytes in lowercase hex", () => {
     const value = createChallenge();
@@ -36,6 +46,8 @@ test("valid independent on-chain evidence passes", async () => {
     const result = await verify_recovery(tx1, tx2, challenge, notice, lookup());
     assert.equal(result.verified, true);
     assert.deepEqual(result.failed_checks, []);
+    assert.equal(Object.keys(result.checks).length, 12);
+    assert.ok(Object.values(result.checks).every(value => value === true));
 });
 
 test("incorrect challenge fails", async () => {

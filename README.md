@@ -632,8 +632,10 @@ The test suite includes:
 - MCP adapter validation.
 - Sanitized exception handling.
 - Dynamic ByteArray serialization verification.
+- Local HTTP API regression tests using injected blockchain operations.
+- Fixed-byte protocol fixtures independent of the payload encoder.
 
-Latest recorded results, December 3, 2026:
+Baseline recorded results (before consolidation), December 3, 2026:
 
 | Test category | Result |
 |---|---|
@@ -643,6 +645,8 @@ Latest recorded results, December 3, 2026:
 | Total | 15/15 passed |
 
 The automated tests do not require blockchain transactions or incur transaction fees.
+
+The first consolidation pass adds 12 tests (two fixed-byte protocol checks and ten local HTTP API checks). See [Consolidation](docs/CONSOLIDATION.md) for the scope, recorded test results, and remaining verification work.
 
 Additional manual integration testing has covered:
 

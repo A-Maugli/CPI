@@ -62,16 +62,19 @@ $("submit-recovery").addEventListener("click", async () => {
         output("recovery-tx-status", `Submitted TX2: ${txHash}. Checking finalization...`);
         output("recovery-tx-result", `TX2: ${txHash}\nhttps://ccdexplorer.io/testnet/transaction/${txHash}`);
         $("recovery-tx-id").value = txHash;
-        // Unlike TX1, the recovery payload must not be checked against REGISTER_TEXT.
-        const response = await fetch(`/api/transaction/${txHash}/wait?sender=${encodeURIComponent(walletAccount)}`);
+        // Check TX2 against the challenge Alice submitted, not the TX1 payload.
+        const query = new URLSearchParams({ sender: walletAccount, kind: "recovery", challenge });
+        const response = await fetch(`/api/transaction/${encodeURIComponent(txHash)}/wait?${query}`, { cache: "no-store" });
         const tx = await response.json();
         if (!response.ok && response.status !== 202) throw new Error(tx.error ?? `HTTP ${response.status}`);
-        if (tx.status === "finalized" && tx.success) {
-            output("recovery-tx-status", `TX2 finalized at ${tx.block_timestamp}. Bob can now verify TX1 and TX2.`);
+        if (tx.status === "finalized" && tx.success === true && tx.verified === true) {
+            output("recovery-tx-status", `TX2 finalized at ${tx.block_timestamp}; sender, type and payload match. Bob must still verify TX1 and TX2.`);
         } else if (response.status === 202) {
             output("recovery-tx-status", "TX2 submitted, but finalization not confirmed; Bob can verify later using its TX-ID.");
+        } else if (tx.status === "finalized" && tx.success === true) {
+            output("recovery-tx-status", "TX2 finalized but sender, transaction type or payload does not match.");
         } else {
-            output("recovery-tx-status", "TX2 finalized but execution failed.");
+            output("recovery-tx-status", "TX2 finalized but execution failed or could not be verified.");
         }
     } catch (error) {
         output("recovery-error", errorMessage(error));

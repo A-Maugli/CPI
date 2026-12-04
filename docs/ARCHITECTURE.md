@@ -58,6 +58,8 @@ flowchart TD
     S[Local MCP Transaction Signer] -->|Owner approval| BW
 ```
 
+The local transaction wait endpoint defaults to TX1 registration verification. For TX2, the browser supplies `kind=recovery` and the submitted `challenge` along with the expected `sender`. The endpoint checks finalization, execution success, sender, transaction type and exact payload; it does not establish full recovery evidence. Bob's separate `POST /api/recovery/verify` still performs all twelve checks. Both browser controllers and the local API use the shared `recovery_protocol.mjs` payload definitions.
+
 The web demonstration and the public MCP service share the same verification engine, not the same HTTP server. The Firebase predeploy script copies six source modules into `functions/src/` so that the cloud entry point can import the common MCP factory. The generated directory is not authoritative source.
 
 The signer is a separate local administrative tool. It accepts MCP-built contract-update parameters and requests approval in the Browser Wallet; it does not participate in TX1/TX2 verification.

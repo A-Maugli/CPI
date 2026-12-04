@@ -9,11 +9,12 @@
 
 import { Transaction } from "@concordium/web-sdk";
 import { create_register_data } from "../src/register_data.mjs";
+import { REGISTER_PAYLOAD, textHex } from "../src/recovery_protocol.mjs";
 
 const sender =
     "4HHsFVpw74SUfzrZSZB4gJEbA6TK53c5oYmUVD4s6ZURFj1Ea3";
 
-const data = "CPI:V1:REGISTER";
+const data = REGISTER_PAYLOAD;
 
 try {
     const transaction = await create_register_data(
@@ -24,7 +25,7 @@ try {
     console.log("Register Data transaction created");
     console.log("Sender:", sender);
     console.log("Data:", data);
-    console.log("Data hex:", Buffer.from(data).toString("hex"));
+    console.log("Data hex:", textHex(data));
     console.log("Total energy:", Transaction.getEnergyCost(transaction).toString());
 
     // Display the unsigned transaction in SDK JSON format.

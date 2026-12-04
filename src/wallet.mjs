@@ -18,7 +18,7 @@ import {
     DataBlob
 } from "@concordium/web-sdk";
 
-const REGISTER_TEXT = "CPI:V1:REGISTER";
+import { REGISTER_PAYLOAD } from "./recovery_protocol.mjs";
 let provider = null;
 let account = null;
 
@@ -119,7 +119,7 @@ $("register").addEventListener("click", async () => {
         txHash = await provider.sendTransaction(
             account,
             AccountTransactionType.RegisterData,
-            { data: new DataBlob(new TextEncoder().encode(REGISTER_TEXT)) }
+            { data: new DataBlob(new TextEncoder().encode(REGISTER_PAYLOAD)) }
         );
         setStatus("submitted", "success", `Submitted: ${txHash}`);
         $("result").textContent = `Transaction ID: ${txHash}\nhttps://ccdexplorer.io/testnet/transaction/${txHash}`;
