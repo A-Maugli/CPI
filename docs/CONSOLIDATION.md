@@ -65,3 +65,18 @@ Node.js v22.16.0: 35 offline tests passed (14 protocol/verifier, 7 MCP adapter, 
 Run `npm test` on Node.js 24 with the existing dependencies (36 expected passes). Repeat positive and negative checks through the local web demo using already finalized evidence, and through the local STDIO MCP Inspector. Test the Firebase emulator and deployed MCP in the later integration/deployment phase. The P2 patch does not change the live service. No live wallet, gRPC, MCP, Firebase, or badge tests are claimed for P2 in the editing environment.
 
 The shared wallet connection and five-section UI redesign remain separate work. The current timestamp semantics, challenge consumption, identity equivalence and account-alias policy are not changed by P2.
+
+
+### P2 follow-up
+
+The developer reported 36/36 automated tests passing, successful STDIO MCP positive and double-negative checks on the consolidation branch, and successful web checks (one positive, two negative). P2 was reported committed. The exact new commit identifier and remote synchronization have not been independently checked.
+
+## P3 — Structural consolidation
+
+Base reconstructed by applying `21_CPI_P2.patch` to `20_CPI.zip`. The new developer archive was not available in the editing environment, so the exact P2 commit must be checked on the development machine before applying this patch.
+
+Rename the Testnet client, transaction evidence lookup (including its internal exported function), local demo API and registration controller; move the gRPC diagnostic to `test/`; rename matching tests. Update module imports, browser script references, Firebase source allowlist, package scripts, and current documentation. Retain `npm start`, `npm run api`, `npm run dev`, and `npm run mcp`; add explicit manual diagnostic scripts. Remove the unused `main` entry pointing to nonexistent `index.js` in the private package. Keep the standalone Register Data helper and its diagnostic. No UI redesign, protocol, dependency, public MCP contract, Agent Card, hosting file or Firebase configuration changes are intended.
+
+### Verification in the editing environment
+
+Node.js v22.16.0: all 35 SDK-independent regression tests passed. The full suite could not load the SDK-dependent ByteArray test because the Concordium Web SDK is not installed. JavaScript syntax, relative imports, browser entry-point paths, npm script paths and the eight-file Firebase preparation were checked. The public Agent Card remains byte-identical. No live Testnet, browser, MCP, Firebase emulator or deployment test is claimed for P3. Run all 36 tests and the renamed live diagnostics on the development machine, followed by the local web and STDIO MCP regression checks.

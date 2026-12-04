@@ -1,13 +1,13 @@
 /**
- * src/index.mjs
+ * test/test_grpc_connection.mjs
  *
  * Purpose: Command-line connectivity diagnostic for Concordium Testnet.
- * Called by: Executed by npm start; not an HTTP server or MCP entry point.
- * Dependencies / behavior: Uses concordium.mjs to print consensus and finalized block
+ * Called by: Executed by npm run test:grpc (or npm start); not an HTTP server or MCP entry point.
+ * Dependencies / behavior: Uses testnet_client.mjs to print consensus and finalized block
  *     information.
  */
 
-import { client } from "./concordium.mjs";
+import { client } from "../src/testnet_client.mjs";
 
 console.log("CPI Trusted Recovery Verifier");
 

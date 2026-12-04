@@ -1,22 +1,22 @@
 /**
- * test/test_get_signer.mjs
+ * test/test_get_transaction_evidence.mjs
  *
  * Purpose: Manual live diagnostic of normalized transaction evidence.
- * Called by: Run node test/test_get_signer.mjs <transaction_id>; not part of npm test.
- * Dependencies / behavior: Uses get_signer.mjs and the Testnet gRPC connection. Reads
+ * Called by: Run node test/test_get_transaction_evidence.mjs <transaction_id>; not part of npm test.
+ * Dependencies / behavior: Uses get_transaction_evidence.mjs and the Testnet gRPC connection. Reads
  *     public transaction data; no signing or fee.
  */
 
-import { get_signer } from "../src/get_signer.mjs";
+import { get_transaction_evidence } from "../src/get_transaction_evidence.mjs";
 
 const tx_id = process.argv[2];
 
 if (!tx_id) {
-    console.error("Usage: node src/index.mjs <transaction_id>");
+    console.error("Usage: node test/test_get_transaction_evidence.mjs <transaction_id>");
     process.exitCode = 1;
 } else {
     try {
-        const result = await get_signer(tx_id);
+        const result = await get_transaction_evidence(tx_id);
 
         console.log(JSON.stringify(result, null, 2));
     } catch (error) {
@@ -28,7 +28,7 @@ if (!tx_id) {
 /**
  Example usage:
 
- node test/test_get_signer.mjs 9f4a5a177af4a672d0f2999e42434e51fa912001e0eda7c514e8984554bf6c67
+ node test/test_get_transaction_evidence.mjs 9f4a5a177af4a672d0f2999e42434e51fa912001e0eda7c514e8984554bf6c67
 {
   "transaction_id": "9f4a5a177af4a672d0f2999e42434e51fa912001e0eda7c514e8984554bf6c67",
   "status": "finalized",
@@ -47,7 +47,7 @@ concordium-client transaction register-data ^
 --grpc-port 20000 ^
 --secure
 
-node test/test_get_signer.mjs 71160a519e41091f6cffa7c390238b7d8343379d5ea0edb9c38c213c5677618c
+node test/test_get_transaction_evidence.mjs 71160a519e41091f6cffa7c390238b7d8343379d5ea0edb9c38c213c5677618c
 {
   "transaction_id": "71160a519e41091f6cffa7c390238b7d8343379d5ea0edb9c38c213c5677618c",
   "status": "finalized",
@@ -66,7 +66,7 @@ concordium-client transaction register-data ^
 --raw register.dat ^  --sender loocalnet ^  
 --grpc-ip grpc.testnet.concordium.com ^  --grpc-port 20000 ^  --secure
 
-node test/test_get_signer.mjs 7439a3b23f57a26cdce323c7eb2a5faa1a31eac2ccce0cf65785d824697cccf0
+node test/test_get_transaction_evidence.mjs 7439a3b23f57a26cdce323c7eb2a5faa1a31eac2ccce0cf65785d824697cccf0
 {
   "transaction_id": "7439a3b23f57a26cdce323c7eb2a5faa1a31eac2ccce0cf65785d824697cccf0",
   "status": "finalized",

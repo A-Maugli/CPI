@@ -2,10 +2,10 @@
  * src/verify_recovery.mjs
  *
  * Purpose: Core deterministic CPI v1 recovery evidence verifier.
- * Called by: Called by api.mjs and mcp_recovery.mjs; tests inject transaction lookup
+ * Called by: Called by demo_api.mjs and mcp_recovery.mjs; tests inject transaction lookup
  *     functions.
  * Dependencies / behavior: Uses recovery_protocol.mjs and dynamically imports
- *     get_signer.mjs for live lookups. Evaluates twelve checks against TX1, TX2, Bob’s
+ *     get_transaction_evidence.mjs for live lookups. Evaluates twelve checks against TX1, TX2, Bob’s
  *     challenge and caller-supplied notice time; does not authorize recovery or prove
  *     human identity.
  */
@@ -18,7 +18,7 @@ import { checkRegisterDataEvidence, matchesSender } from "./transaction_evidence
  * Stateless CPI v1 recovery verification.
  *
  * Bob supplies trusted notice timestamp + the fresh challenge he generated.
- * getTransaction is injectable for offline tests; production uses get_signer.
+ * getTransaction is injectable for offline tests; production uses get_transaction_evidence.
  *
  * Returns checks and evidence; NEVER performs Proton recovery or claims that
  * the challenge has not previously been used.
@@ -39,7 +39,7 @@ export async function verify_recovery(
     const noticeMillis = parseRecoveryNoticeTime(recoveryNoticeTime);
 
     if (!getTransaction) {
-        ({ get_signer: getTransaction } = await import("./get_signer.mjs"));
+        ({ get_transaction_evidence: getTransaction } = await import("./get_transaction_evidence.mjs"));
     }
 
     // A lookup failure is not a caller validation error, even if a dependency

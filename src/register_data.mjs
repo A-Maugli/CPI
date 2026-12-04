@@ -6,7 +6,7 @@
  * Called by: create_register_data is exercised by test/test_register_data.mjs;
  *     send_register_data requires an externally supplied signer. Not used by the current
  *     browser or MCP flow.
- * Dependencies / behavior: Uses the Web SDK transaction builder and concordium.mjs for
+ * Dependencies / behavior: Uses the Web SDK transaction builder and testnet_client.mjs for
  *     nonce lookup, submission and finalization. Does not store or derive private keys.
  */
 
@@ -16,7 +16,7 @@ import {
     Transaction
 } from "@concordium/web-sdk";
 
-import { client } from "./concordium.mjs";
+import { client } from "./testnet_client.mjs";
 
 /**
  * Build an unsigned Concordium Register Data transaction.

@@ -6,7 +6,7 @@ Purpose: Local CPI browser demonstration: enrollment, challenge response and evi
     verification.
 Called by: Opened by Alice/Bob in the Vite development server; not the Firebase Hosting
     landing page.
-Dependencies / behavior: Loads src/wallet.mjs and src/wallet_recovery.mjs; those modules
+Dependencies / behavior: Loads src/wallet_registration.mjs and src/wallet_recovery.mjs; those modules
     use the Browser Wallet and the local API.
 -->
 <html lang="en">
@@ -111,7 +111,7 @@ Dependencies / behavior: Loads src/wallet.mjs and src/wallet_recovery.mjs; those
     <pre id="recovery-verification-result"></pre>
     <p id="recovery-error" style="color: #b42318; white-space: pre-wrap"></p>
 
-    <script type="module" src="/src/wallet.mjs"></script>
+    <script type="module" src="/src/wallet_registration.mjs"></script>
     <script type="module" src="/src/wallet_recovery.mjs"></script>
 </body>
 </html>

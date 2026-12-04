@@ -1,10 +1,10 @@
 /**
- * src/get_signer.mjs
+ * src/get_transaction_evidence.mjs
  *
  * Purpose: Retrieve and normalize blockchain transaction evidence.
- * Called by: Called by api.mjs, verify_recovery.mjs (default lookup), and
- *     test/test_get_signer.mjs.
- * Dependencies / behavior: Uses concordium.mjs and the Web SDK to retrieve finalized
+ * Called by: Called by demo_api.mjs, verify_recovery.mjs (default lookup), and
+ *     test/test_get_transaction_evidence.mjs.
+ * Dependencies / behavior: Uses testnet_client.mjs and the Web SDK to retrieve finalized
  *     account transaction outcomes, sender, block time and raw Register Data bytes. Does
  *     not itself validate the full CPI protocol.
  */
@@ -15,7 +15,7 @@ import {
 } from "@concordium/web-sdk";
 
 import { validateTransactionId } from "./validation.mjs";
-import { client } from "./concordium.mjs";
+import { client } from "./testnet_client.mjs";
 
 // Convert SDK binary data into a Node.js Buffer.
 function toBuffer(value) {
@@ -42,7 +42,7 @@ function decodeUtf8(bytes) {
     }
 }
 
-export async function get_signer(tx_id) {
+export async function get_transaction_evidence(tx_id) {
 
     // Validate the transaction hash.
     validateTransactionId(tx_id);

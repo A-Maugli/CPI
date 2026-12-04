@@ -39,17 +39,17 @@ The **agent's own Concordium Registry badge** is a distinct, parallel trust chec
 
 ```mermaid
 flowchart TD
-    UI[Root index.html] --> W[wallet.mjs / wallet_recovery.mjs]
+    UI[Root index.html] --> W[wallet_registration.mjs / wallet_recovery.mjs]
     W --> BW[Browser Wallet: TX1 and TX2]
     BW --> C[Concordium Testnet]
-    W -->|Vite /api proxy| API[api.mjs]
+    W -->|Vite /api proxy| API[demo_api.mjs]
     CLI[Local MCP client] -->|STDIO| MCP[mcp.mjs: shared factory]
     REM[Remote MCP client] -->|Streamable HTTP| F[Firebase functions/index.mjs]
     F --> MCP
     MCP --> A[mcp_recovery.mjs]
     A --> V[verify_recovery.mjs]
     API --> V
-    API --> G[get_signer.mjs]
+    API --> G[get_transaction_evidence.mjs]
     V --> G
     V --> P[recovery_protocol.mjs]
     API --> E[transaction_evidence.mjs]
@@ -62,7 +62,7 @@ flowchart TD
     G --> I
     W --> I
     W --> P
-    G --> N[concordium.mjs: gRPC]
+    G --> N[testnet_client.mjs: gRPC]
     N --> C
     S[Local MCP Transaction Signer] -->|Owner approval| BW
 ```
@@ -78,3 +78,13 @@ The signer is a separate local administrative tool. It accepts MCP-built contrac
 The public Agent Card is a static Firebase Hosting resource. Its exact bytes are bound to Testnet Agent #1699 by the CIS-8004 metadata hash. This is separate from the recovery evidence and does not attest the correctness of every verification report.
 
 See the source file headers, [MCP guide](MCP.md), [deployment guide](DEPLOYMENT.md), and [agent registration guide](../agent-registry/AGENT_REGISTRATION.md).
+
+
+## Local diagnostics and entry points
+
+- `npm run dev` starts the Vite demonstration; `npm run api` starts `src/demo_api.mjs`.
+- `npm run mcp` starts the independent STDIO MCP service (`src/mcp.mjs`).
+- `npm run test:grpc` (also `npm start`) runs `test/test_grpc_connection.mjs`, a live Testnet connectivity diagnostic.
+- `npm run test:transaction -- <transaction_id>` reads normalized evidence through `src/get_transaction_evidence.mjs`.
+- `npm run test:register-data` builds an unsigned Register Data transaction using the existing diagnostic account. It reads a nonce but does not sign or submit a transaction. The reusable `src/register_data.mjs` helper is retained; it is not part of the browser or MCP execution path.
+- `npm test` runs the automated regression suite. Live diagnostics are intentionally separate.

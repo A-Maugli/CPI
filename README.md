@@ -289,6 +289,17 @@ The web application allows developers to demonstrate the complete CPI enrollment
 npm run mcp
 ```
 
+Manual Testnet diagnostics (independent of Vite and MCP):
+
+```bash
+npm run test:grpc
+npm run test:transaction -- <transaction_id>
+npm run test:register-data
+```
+
+These commands read Testnet data. The last command builds an unsigned transaction; it does not sign or submit it. `npm start` remains an alias for the gRPC connectivity diagnostic. The manual diagnostics are not included in `npm test`.
+
+
 The server communicates over STDIO.
 
 For interactive testing, use MCP Inspector:

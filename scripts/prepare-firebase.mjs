@@ -32,8 +32,8 @@ const files = [
     "recovery_protocol.mjs",
     "validation.mjs",
     "transaction_evidence.mjs",
-    "get_signer.mjs",
-    "concordium.mjs"
+    "get_transaction_evidence.mjs",
+    "testnet_client.mjs"
 ];
 
 // Remove previously generated files.

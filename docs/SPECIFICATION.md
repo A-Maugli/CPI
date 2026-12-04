@@ -120,9 +120,9 @@ Badge verification is a separate operation and is not included in this recovery 
 
 ## 7. Additional operations
 
-### `get_signer(registration_tx_id)`
+### `get_transaction_evidence(tx_id)`
 
-Read TX1’s sender from Concordium and return its account address and relevant transaction metadata.
+Read a transaction from Concordium and return normalized evidence, including its status, sender (for account transactions), block metadata and Register Data payload when available. This internal lookup does not perform the full CPI recovery verification.
 
 ### Revocation — out of scope for v1
 

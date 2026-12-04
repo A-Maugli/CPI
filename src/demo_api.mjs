@@ -1,10 +1,10 @@
 /**
- * src/api.mjs
+ * src/demo_api.mjs
  *
  * Purpose: Local HTTP API for the CPI browser demonstration.
- * Called by: Started with npm run api; wallet.mjs and wallet_recovery.mjs call it through
+ * Called by: Started with npm run api; wallet_registration.mjs and wallet_recovery.mjs call it through
  *     Vite’s /api proxy.
- * Dependencies / behavior: Uses Node HTTP, concordium.mjs, get_signer.mjs and
+ * Dependencies / behavior: Uses Node HTTP, testnet_client.mjs, get_transaction_evidence.mjs and
  *     verify_recovery.mjs. Binds to 127.0.0.1:3001; waits for finalization and returns TX1
  *     or TX2 submission checks, or full recovery evidence. Not the public MCP endpoint.
  */
@@ -175,10 +175,10 @@ export function createApiServer({ getTransaction, waitForFinalization }) {
 // Importing the HTTP handler for tests neither opens a port nor loads the SDK.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     const { TransactionHash } = await import("@concordium/web-sdk");
-    const { client } = await import("./concordium.mjs");
-    const { get_signer } = await import("./get_signer.mjs");
+    const { client } = await import("./testnet_client.mjs");
+    const { get_transaction_evidence } = await import("./get_transaction_evidence.mjs");
     const server = createApiServer({
-        getTransaction: get_signer,
+        getTransaction: get_transaction_evidence,
         waitForFinalization: txId => client.waitForTransactionFinalization(
             TransactionHash.fromHexString(txId), WAIT_TIMEOUT_MS
         )

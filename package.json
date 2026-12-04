@@ -2,15 +2,17 @@
   "name": "cpi",
   "version": "1.0.0",
   "description": "**Trusted Recovery Verification Agent** · Concordium Trusted Agents Hackathon 2026",
-  "main": "index.js",
   "directories": {
     "doc": "docs"
   },
   "scripts": {
-    "test": "node --test test/test_verify_recovery.mjs test/test_mcp_recovery.mjs test/test_bytearray_schema.mjs test/test_api.mjs",
-    "start": "node src/index.mjs",
+    "test": "node --test test/test_verify_recovery.mjs test/test_mcp_recovery.mjs test/test_bytearray_schema.mjs test/test_demo_api.mjs",
+    "start": "node test/test_grpc_connection.mjs",
+    "test:grpc": "node test/test_grpc_connection.mjs",
+    "test:transaction": "node test/test_get_transaction_evidence.mjs",
+    "test:register-data": "node test/test_register_data.mjs",
     "dev": "vite",
-    "api": "node src/api.mjs",
+    "api": "node src/demo_api.mjs",
     "mcp": "node src/mcp.mjs"
   },
   "repository": {

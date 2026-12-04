@@ -1,5 +1,5 @@
 /**
- * src/wallet.mjs
+ * src/wallet_registration.mjs
  *
  * Purpose: Browser UI controller for Alice’s enrollment (TX1) and existing TX1 inspection.
  * Called by: Loaded by the root index.html; handlers run on wallet connection,

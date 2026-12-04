@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
-import { createApiServer } from "../src/api.mjs";
+import { createApiServer } from "../src/demo_api.mjs";
 
 const tx1 = "1".repeat(64);
 const tx2 = "2".repeat(64);
