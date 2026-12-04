@@ -33,7 +33,7 @@
       <div class="container hero-grid">
         <div>
           <p class="eyebrow hero-eyebrow"><span class="status-dot" aria-hidden="true"></span> Concordium Trusted Agents Hackathon 2026</p>
-          <h1 id="hero-title">Bringing verifiable evidence to <em>account recovery.</em></h1>
+          <h1 id="hero-title">Bringing verifiable evidence to <em>Proton account recovery.</em></h1>
           <p class="hero-intro">CPI explores how Concordium and Proton can help people recover access to encrypted data and, ultimately, their digital assets.</p>
           <p class="hero-note">A working, open-source Testnet prototype. A human makes the final recovery decision.</p>
           <div class="actions">
@@ -77,7 +77,7 @@
       <div class="container">
         <div class="section-heading"><p class="eyebrow">02 / The protocol</p><h2 id="protocol-title">Two transactions. One account.</h2><p class="lead">Concordium provides the evidence. CPI evaluates it. Bob makes the decision.</p></div>
         <ol class="steps">
-          <li><span class="step-number" aria-hidden="true">01</span><p class="step-label">Before recovery</p><h3>Enroll</h3><p>Alice submits a Register Data transaction (TX1) and sends its ID to Bob from her working Proton mailbox.</p><code>CPI:V1:REGISTER</code></li>
+          <li><span class="step-number" aria-hidden="true">01</span><p class="step-label">Before recovery</p><h3>Enroll</h3><p>Alice submits a Register Data transaction (TX1) and sends its transaction ID to Bob from her working Proton mailbox.</p><code>CPI:V1:REGISTER</code></li>
           <li><span class="step-number" aria-hidden="true">02</span><p class="step-label">During recovery</p><h3>Challenge</h3><p>Bob checks the recovery notification independently, generates a fresh 32-byte random challenge and sends it to Alice.</p></li>
           <li><span class="step-number" aria-hidden="true">03</span><p class="step-label">During recovery</p><h3>Respond</h3><p>Alice submits TX2 from the registered Concordium account with Bob's challenge and returns its transaction ID.</p><code>CPI:V1:RECOVER:&lt;challenge&gt;</code></li>
           <li><span class="step-number" aria-hidden="true">04</span><p class="step-label">Decision support</p><h3>Verify</h3><p>CPI retrieves both transactions, checks their exact sender, payloads, finality, success and timing. Bob retains the final decision.</p></li>
