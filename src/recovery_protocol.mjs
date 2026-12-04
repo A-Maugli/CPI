@@ -8,6 +8,9 @@
  *     challenge consumption.
  */
 
+import { validateChallenge } from "./validation.mjs";
+export { validateChallenge } from "./validation.mjs";
+
 /** CPI v1: raw UTF-8 register-data payloads (no CBOR). */
 export const REGISTER_PAYLOAD = "CPI:V1:REGISTER";
 export const RECOVERY_PREFIX = "CPI:V1:RECOVER:";
@@ -18,13 +21,6 @@ export function createChallenge() {
     const bytes = new Uint8Array(32);
     crypto.getRandomValues(bytes);
     return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
-}
-
-export function validateChallenge(challenge) {
-    if (typeof challenge !== "string" || !/^[0-9a-f]{64}$/.test(challenge)) {
-        throw new Error("Challenge must be 32 random bytes represented by 64 lowercase hex characters");
-    }
-    return challenge;
 }
 
 export function recoveryPayload(challenge) {

@@ -12,6 +12,8 @@
 import { createServer } from "node:http";
 import { pathToFileURL } from "node:url";
 import { REGISTER_PAYLOAD, recoveryPayload, textHex } from "./recovery_protocol.mjs";
+import { CpiValidationError, isTransactionId } from "./validation.mjs";
+import { checkRegisterDataEvidence, matchesSender } from "./transaction_evidence.mjs";
 import { verify_recovery } from "./verify_recovery.mjs";
 
 const PORT = 3001;
@@ -27,15 +29,16 @@ function respond(res, status, data) {
 }
 
 function checkSubmittedTransaction(tx, expectedSender, expectedPayloadHex) {
+    const evidence = checkRegisterDataEvidence(tx, expectedPayloadHex);
     const checks = {
-        sender: tx.sender === expectedSender,
-        type: tx.transaction_type === "registerData",
-        payload: tx.registered_data_hex?.toLowerCase() === expectedPayloadHex
+        sender: matchesSender(tx, expectedSender),
+        type: evidence.type,
+        payload: evidence.payload
     };
     return {
         ...tx,
         checks,
-        verified: tx.status === "finalized" && tx.success === true &&
+        verified: evidence.finalized && evidence.success &&
             Object.values(checks).every(Boolean)
     };
 }
@@ -47,17 +50,17 @@ async function readJsonBody(req) {
     let size = 0;
     for await (const chunk of req) {
         size += chunk.length;
-        if (size > MAX_BODY_BYTES) throw new Error("Request body too large");
+        if (size > MAX_BODY_BYTES) throw new CpiValidationError("Request body too large");
         parts.push(chunk);
     }
     let data;
     try {
         data = JSON.parse(Buffer.concat(parts).toString("utf8"));
     } catch {
-        throw new Error("Invalid JSON body");
+        throw new CpiValidationError("Invalid JSON body");
     }
     if (!data || typeof data !== "object" || Array.isArray(data)) {
-        throw new Error("Expected a JSON object");
+        throw new CpiValidationError("Expected a JSON object");
     }
     return data;
 }
@@ -67,7 +70,7 @@ export function createApiServer({ getTransaction, waitForFinalization }) {
     return createServer(async (req, res) => {
         const url = new URL(req.url, "http://localhost");
         const match = url.pathname.match(
-            /^\/api\/transaction\/([0-9a-fA-F]{64})(\/wait)?$/
+            /^\/api\/transaction\/([^/]+)(\/wait)?$/
         );
 
         if (url.pathname === "/api/recovery/verify" && req.method === "POST") {
@@ -77,10 +80,11 @@ export function createApiServer({ getTransaction, waitForFinalization }) {
                 // Fail on malformed data before attempting blockchain calls.
                 if (!["registration_tx_id", "recovery_tx_id", "challenge", "recovery_notification_time"]
                     .every(key => typeof body[key] === "string")) {
-                    throw new Error("Expected registration_tx_id, recovery_tx_id, challenge, recovery_notification_time as strings");
+                    throw new CpiValidationError("Expected registration_tx_id, recovery_tx_id, challenge, recovery_notification_time as strings");
                 }
             } catch (error) {
-                return respond(res, 400, { error: error.message });
+                return respond(res, 400, { error: error instanceof CpiValidationError
+                    ? error.message : "Unable to read request body" });
             }
             try {
                 const result = await verify_recovery(
@@ -93,15 +97,15 @@ export function createApiServer({ getTransaction, waitForFinalization }) {
                 return respond(res, 200, result);
             } catch (error) {
                 // Distinguish invalid inputs from a failure of blockchain lookup.
-                if (/^(Invalid|Registration and recovery|Challenge must|Recovery notice time)/.test(error.message)) {
+                if (error instanceof CpiValidationError) {
                     return respond(res, 400, { error: error.message });
                 }
-                console.error("Recovery verification error:", error);
-                return respond(res, 502, { error: "Concordium transaction lookup failed", detail: error.message });
+                console.error("Recovery verification error: internal verification failure");
+                return respond(res, 502, { error: "Concordium transaction lookup failed" });
             }
         }
 
-        if (req.method !== "GET" || !match) {
+        if (req.method !== "GET" || !match || !isTransactionId(match[1])) {
             return respond(res, 404, { error: "Unknown API endpoint" });
         }
 
@@ -121,7 +125,11 @@ export function createApiServer({ getTransaction, waitForFinalization }) {
                 try {
                     expectedPayloadHex = textHex(recoveryPayload(url.searchParams.get("challenge")));
                 } catch (error) {
-                    return respond(res, 400, { error: error.message });
+                    if (error instanceof CpiValidationError) {
+                        return respond(res, 400, { error: error.message });
+                    }
+                    console.error("Recovery payload preparation failed");
+                    return respond(res, 500, { error: "Unable to prepare recovery payload" });
                 }
             } else if (kind !== "registration" || url.searchParams.has("challenge")) {
                 return respond(res, 400, { error: "Expected registration or recovery transaction kind with a challenge only for recovery" });
@@ -156,10 +164,9 @@ export function createApiServer({ getTransaction, waitForFinalization }) {
             return respond(res, 200, checkSubmittedTransaction(tx, expectedSender, expectedPayloadHex));
 
         } catch (error) {
-            console.error("API error:", error);
+            console.error("API error: internal transaction lookup failure");
             return respond(res, 502, {
-                error: "Concordium transaction lookup failed",
-                detail: error.message
+                error: "Concordium transaction lookup failed"
             });
         }
     });

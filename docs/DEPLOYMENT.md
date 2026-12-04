@@ -37,7 +37,7 @@ Use the reproducible inputs in [MCP.md](MCP.md). The emulator allows the configu
 firebase deploy --only functions --project cpi-recovery-verifier
 ```
 
-The predeploy script recreates `functions/src/` using an explicit six-module allowlist. Edit `src/`, never the generated files. The function uses 256 MiB memory, one CPU, zero minimum instances, two maximum instances, concurrency 10 and a 60-second timeout. It is publicly invokable and checks raw request body length against 16 KiB after framework parsing. Budget alerts and instance limits do not guarantee a maximum bill.
+The predeploy script recreates `functions/src/` using an explicit eight-module allowlist. Edit `src/`, never the generated files. The function uses 256 MiB memory, one CPU, zero minimum instances, two maximum instances, concurrency 10 and a 60-second timeout. It is publicly invokable and checks raw request body length against 16 KiB after framework parsing. Budget alerts and instance limits do not guarantee a maximum bill.
 
 After deployment, connect MCP Inspector to the public endpoint. List tools, verify the real TX1/TX2 example and test a different valid challenge. A wrong challenge must produce `verified: false`, not a successful evidence report. Malformed input should produce a tool error. Record actual acceptance results; local tests alone are not cloud acceptance evidence.
 

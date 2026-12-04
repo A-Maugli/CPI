@@ -19,6 +19,8 @@ import {
 } from "@concordium/web-sdk";
 
 import { REGISTER_PAYLOAD } from "./recovery_protocol.mjs";
+import { isTransactionId } from "./validation.mjs";
+
 let provider = null;
 let account = null;
 
@@ -87,7 +89,7 @@ async function waitAndVerify(txHash, expectedAccount) {
 
 async function checkExistingTransaction(txHash) {
     if (!account) throw new Error("Connect your wallet first");
-    if (!/^[0-9a-fA-F]{64}$/.test(txHash)) {
+    if (!isTransactionId(txHash)) {
         throw new Error("Transaction ID must be 64 hexadecimal characters");
     }
     clearTransaction();

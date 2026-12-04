@@ -14,6 +14,7 @@ import {
     AccountAddress
 } from "@concordium/web-sdk";
 
+import { validateTransactionId } from "./validation.mjs";
 import { client } from "./concordium.mjs";
 
 // Convert SDK binary data into a Node.js Buffer.
@@ -44,9 +45,7 @@ function decodeUtf8(bytes) {
 export async function get_signer(tx_id) {
 
     // Validate the transaction hash.
-    if (!/^[0-9a-fA-F]{64}$/.test(tx_id)) {
-        throw new Error("Invalid transaction ID");
-    }
+    validateTransactionId(tx_id);
 
     const txHash = TransactionHash.fromHexString(tx_id);
     const status = await client.getBlockItemStatus(txHash);

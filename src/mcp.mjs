@@ -12,6 +12,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import * as z from "zod/v4";
 import { pathToFileURL } from "node:url";
+import { TRANSACTION_ID_PATTERN, CHALLENGE_PATTERN } from "./validation.mjs";
 import { callRecoveryVerifier } from "./mcp_recovery.mjs";
 
 export function createCpiMcpServer() {
@@ -23,9 +24,9 @@ export function createCpiMcpServer() {
             "Checks account-control continuity and caller-supplied Proton notice timestamp; " +
             "does NOT authenticate a Proton notification, prove human identity, prevent challenge reuse, or approve recovery.",
         inputSchema: z.object({
-            registration_tx_id: z.string().regex(/^[0-9a-fA-F]{64}$/).describe("TX1 registration transaction hash (64 hex characters)"),
-            recovery_tx_id: z.string().regex(/^[0-9a-fA-F]{64}$/).describe("TX2 recovery transaction hash (64 hex characters)"),
-            challenge: z.string().regex(/^[0-9a-f]{64}$/).describe("Bob's original 32-byte random challenge, lowercase hex"),
+            registration_tx_id: z.string().regex(TRANSACTION_ID_PATTERN).describe("TX1 registration transaction hash (64 hex characters)"),
+            recovery_tx_id: z.string().regex(TRANSACTION_ID_PATTERN).describe("TX2 recovery transaction hash (64 hex characters)"),
+            challenge: z.string().regex(CHALLENGE_PATTERN).describe("Bob's original 32-byte random challenge, lowercase hex"),
             recovery_notification_time: z.string().describe("Bob-supplied Proton notification time, ISO 8601 with timezone (e.g. 2026-12-02T15:50:04.605Z)")
         }),
         annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true }

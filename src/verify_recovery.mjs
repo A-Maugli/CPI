@@ -11,8 +11,8 @@
  */
 
 import { REGISTER_PAYLOAD, recoveryPayload, textHex } from "./recovery_protocol.mjs";
-
-const TX_ID = /^[0-9a-fA-F]{64}$/;
+import { CpiValidationError, validateTransactionId, parseRecoveryNoticeTime } from "./validation.mjs";
+import { checkRegisterDataEvidence, matchesSender } from "./transaction_evidence.mjs";
 
 /**
  * Stateless CPI v1 recovery verification.
@@ -30,44 +30,46 @@ export async function verify_recovery(
     recoveryNoticeTime,
     getTransaction = null
 ) {
-    if (typeof registrationTxId !== "string" || !TX_ID.test(registrationTxId)) {
-        throw new Error("Invalid registration transaction ID");
-    }
-    if (typeof recoveryTxId !== "string" || !TX_ID.test(recoveryTxId)) {
-        throw new Error("Invalid recovery transaction ID");
-    }
+    validateTransactionId(registrationTxId, "Invalid registration transaction ID");
+    validateTransactionId(recoveryTxId, "Invalid recovery transaction ID");
     if (registrationTxId.toLowerCase() === recoveryTxId.toLowerCase()) {
-        throw new Error("Registration and recovery transactions must be different");
+        throw new CpiValidationError("Registration and recovery transactions must be different");
     }
     const expectedRecoveryHex = textHex(recoveryPayload(challenge));
-    if (typeof recoveryNoticeTime !== "string" ||
-        !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(recoveryNoticeTime) ||
-        !Number.isFinite(Date.parse(recoveryNoticeTime))) {
-        throw new Error("Recovery notice time must be an ISO 8601 timestamp with timezone");
-    }
-    const noticeMillis = Date.parse(recoveryNoticeTime);
+    const noticeMillis = parseRecoveryNoticeTime(recoveryNoticeTime);
 
     if (!getTransaction) {
         ({ get_signer: getTransaction } = await import("./get_signer.mjs"));
     }
 
-    const [registration, recovery] = await Promise.all([
-        getTransaction(registrationTxId), getTransaction(recoveryTxId)
-    ]);
+    // A lookup failure is not a caller validation error, even if a dependency
+    // happens to throw the same error class.
+    let registration, recovery;
+    try {
+        [registration, recovery] = await Promise.all([
+            getTransaction(registrationTxId), getTransaction(recoveryTxId)
+        ]);
+    } catch (error) {
+        if (error instanceof CpiValidationError) {
+            throw new Error("Transaction lookup failed", { cause: error });
+        }
+        throw error;
+    }
+    const registrationChecks = checkRegisterDataEvidence(registration, textHex(REGISTER_PAYLOAD));
+    const recoveryChecks = checkRegisterDataEvidence(recovery, expectedRecoveryHex);
     const validRegistrationTime = Date.parse(registration?.block_timestamp);
     const validRecoveryTime = Date.parse(recovery?.block_timestamp);
 
     const checks = {
-        registration_finalized: registration?.status === "finalized",
-        recovery_finalized: recovery?.status === "finalized",
-        registration_success: registration?.success === true,
-        recovery_success: recovery?.success === true,
-        registration_type: registration?.transaction_type === "registerData",
-        recovery_type: recovery?.transaction_type === "registerData",
-        registration_payload: registration?.registered_data_hex?.toLowerCase() === textHex(REGISTER_PAYLOAD),
-        recovery_payload: recovery?.registered_data_hex?.toLowerCase() === expectedRecoveryHex,
-        same_sender: typeof registration?.sender === "string" && registration.sender.length > 0 &&
-            registration.sender === recovery?.sender,
+        registration_finalized: registrationChecks.finalized,
+        recovery_finalized: recoveryChecks.finalized,
+        registration_success: registrationChecks.success,
+        recovery_success: recoveryChecks.success,
+        registration_type: registrationChecks.type,
+        recovery_type: recoveryChecks.type,
+        registration_payload: registrationChecks.payload,
+        recovery_payload: recoveryChecks.payload,
+        same_sender: matchesSender(recovery, registration?.sender),
         registration_before_notification: Number.isFinite(validRegistrationTime) && validRegistrationTime < noticeMillis,
         registration_before_recovery: Number.isFinite(validRegistrationTime) &&
             Number.isFinite(validRecoveryTime) && validRecoveryTime > validRegistrationTime,

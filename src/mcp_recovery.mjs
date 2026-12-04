@@ -9,14 +9,7 @@
  */
 
 import { verify_recovery } from "./verify_recovery.mjs";
-
-const PUBLIC_VALIDATION_ERRORS = new Set([
-    "Invalid registration transaction ID",
-    "Invalid recovery transaction ID",
-    "Registration and recovery transactions must be different",
-    "Challenge must be 32 random bytes represented by 64 lowercase hex characters",
-    "Recovery notice time must be an ISO 8601 timestamp with timezone"
-]);
+import { CpiValidationError } from "./validation.mjs";
 
 /**
  * MCP-facing adapter. The second argument is only for deterministic offline tests;
@@ -40,9 +33,7 @@ export async function callRecoveryVerifier(args, getTransaction = null) {
         };
     } catch (error) {
 
-        const invalid = PUBLIC_VALIDATION_ERRORS.has(
-            error?.message
-        );
+        const invalid = error instanceof CpiValidationError;
 
         const message = invalid
             ? error.message

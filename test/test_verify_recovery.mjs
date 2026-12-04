@@ -87,3 +87,36 @@ test("registration must predate Proton recovery notification", async () => {
     const result = await verify_recovery(tx1, tx2, challenge, "2026-11-29T22:00:00Z", lookup());
     assert.equal(result.checks.registration_before_notification, false);
 });
+
+test("all public check names and their order remain unchanged", async () => {
+    const result = await verify_recovery(tx1, tx2, challenge, notice, lookup());
+    assert.deepEqual(Object.keys(result.checks), [
+        "registration_finalized", "recovery_finalized", "registration_success", "recovery_success",
+        "registration_type", "recovery_type", "registration_payload", "recovery_payload",
+        "same_sender", "registration_before_notification", "registration_before_recovery", "recovery_after_notification"
+    ]);
+});
+
+test("malformed payload evidence fails closed without throwing", async () => {
+    for (const payload of [null, undefined, 123, {}, []]) {
+        const result = await verify_recovery(tx1, tx2, challenge, notice,
+            lookup(registration, {...recovery, registered_data_hex: payload}));
+        assert.equal(result.verified, false);
+        assert.deepEqual(result.failed_checks, ["recovery_payload"]);
+    }
+});
+
+test("v1 validation retains case and timezone rules and rejects identical hashes before lookup", async () => {
+    const { CpiValidationError, isTransactionId, validateChallenge, parseRecoveryNoticeTime } =
+        await import("../src/validation.mjs");
+    assert.equal(isTransactionId("AB".repeat(32)), true);
+    assert.equal(isTransactionId({toString: () => tx1}), false);
+    assert.equal(isTransactionId(tx1 + "\n"), false);
+    assert.throws(() => validateChallenge("AB".repeat(32)), CpiValidationError);
+    assert.equal(parseRecoveryNoticeTime("2026-12-01T23:00:00+01:00"), Date.parse(notice));
+    assert.throws(() => parseRecoveryNoticeTime("2026-12-01T22:00:00"), CpiValidationError);
+    let calls = 0;
+    await assert.rejects(verify_recovery("ab".repeat(32), "AB".repeat(32), challenge, notice,
+        async () => { calls++; }), CpiValidationError);
+    assert.equal(calls, 0);
+});

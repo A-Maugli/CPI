@@ -76,3 +76,20 @@ test("Internal errors beginning with Invalid are not exposed", async () => {
         /sensitive/
     );
 });
+
+test("internal error with exactly a public validation message remains internal", async () => {
+    const result = await callRecoveryVerifier(args, async () => {
+        throw new Error("Invalid registration transaction ID");
+    });
+    assert.equal(result.isError, true);
+    assert.equal(result.content[0].text, "Concordium Testnet lookup unavailable; verification not completed");
+});
+
+test("even a typed validation error from a lookup is not exposed as caller input error", async () => {
+    const { CpiValidationError } = await import("../src/validation.mjs");
+    const result = await callRecoveryVerifier(args, async () => {
+        throw new CpiValidationError("sensitive lookup detail");
+    });
+    assert.equal(result.isError, true);
+    assert.equal(result.content[0].text, "Concordium Testnet lookup unavailable; verification not completed");
+});

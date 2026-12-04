@@ -646,7 +646,7 @@ Baseline recorded results (before consolidation), December 3, 2026:
 
 The automated tests do not require blockchain transactions or incur transaction fees.
 
-The first consolidation pass adds 12 tests (two fixed-byte protocol checks and ten local HTTP API checks). See [Consolidation](docs/CONSOLIDATION.md) for the scope, recorded test results, and remaining verification work.
+P1 added 12 tests (two fixed-byte protocol checks and ten local HTTP API checks); all 27 tests passed on the development machine on December 4, 2026. P2 adds nine regression tests for shared evidence predicates, validation rules and error classification, bringing the expected total to 36. See [Consolidation](docs/CONSOLIDATION.md) for recorded results and outstanding checks.
 
 Additional manual integration testing has covered:
 

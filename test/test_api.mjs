@@ -114,3 +114,52 @@ test("full recovery HTTP route retains all twelve checks", async t => {
     assert.equal(Object.keys(body.checks).length, 12);
     assert.deepEqual(body.failed_checks, []);
 });
+
+const recoveryRequest = overrides => ({
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ registration_tx_id: tx1, recovery_tx_id: tx2, challenge,
+        recovery_notification_time: notice, ...overrides })
+});
+
+test("invalid recovery inputs return 400 before lookup", async t => {
+    const { request, calls } = await setup(t);
+    for (const invalid of [{registration_tx_id: "bad"}, {recovery_tx_id: tx1},
+        {challenge: "AB".repeat(32)}, {recovery_notification_time: "2026-12-01T22:00:00"},
+        {challenge: null}]) {
+        assert.equal((await request("/api/recovery/verify", recoveryRequest(invalid))).status, 400);
+    }
+    assert.deepEqual(calls, []);
+});
+
+test("internal lookup errors are sanitized 502 responses, not input errors", async t => {
+    const { CpiValidationError } = await import("../src/validation.mjs");
+    let failure;
+    const { request } = await setup(t, {getTransaction: async () => {throw failure;}});
+    for (failure of [new Error("Invalid internal configuration: secret"),
+        new Error("Invalid registration transaction ID"), new CpiValidationError("secret")]) {
+        assert.deepEqual(await request("/api/recovery/verify", recoveryRequest()),
+            {status: 502, body: {error: "Concordium transaction lookup failed"}});
+    }
+    assert.deepEqual(await request(`/api/transaction/${tx1}`),
+        {status: 502, body: {error: "Concordium transaction lookup failed"}});
+});
+
+test("invalid transaction path remains a 404 without blockchain operations", async t => {
+    const { request, calls } = await setup(t);
+    assert.equal((await request("/api/transaction/invalid/wait")).status, 404);
+    assert.equal((await request(`/api/transaction/${tx1}0`)).status, 404);
+    assert.deepEqual(calls, []);
+});
+
+test("malformed TX2 payload evidence fails the same check as the full verifier", async t => {
+    const { request } = await setup(t, {getTransaction: async id => id === tx1 ? registration :
+        {...recovery, registered_data_hex: 123}});
+    const submission = await request(waitPath(tx2, {kind: "recovery", challenge}));
+    assert.equal(submission.status, 200);
+    assert.equal(submission.body.verified, false);
+    assert.equal(submission.body.checks.payload, false);
+    const full = await request("/api/recovery/verify", recoveryRequest());
+    assert.equal(full.status, 200);
+    assert.equal(full.body.verified, false);
+    assert.deepEqual(full.body.failed_checks, ["recovery_payload"]);
+});

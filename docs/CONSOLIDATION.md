@@ -1,4 +1,6 @@
-# CPI v1 consolidation — P1
+# CPI v1 consolidation
+
+## P1
 
 Base snapshot: `17_CPI.zip` (archive commit identifier `03f5494d58005bd471704aec4dbaeb8c765e7056`).
 
@@ -36,3 +38,30 @@ Agent Card SHA-256 (unchanged from input):
 2. Test TX1, TX2 and the full recovery flow using the Browser Wallet and Testnet.
 3. Consolidate common evidence checks, validation rules and typed error handling in a separate pass. Retain the twelve public check names and the MCP contract.
 4. Review the proposed file renames, startup scripts and documentation. Do not deploy until the appropriate regression and integration tests pass.
+
+
+### P1 follow-up — December 4, 2026
+
+The developer reported all 27 tests passing on Node.js v24.22.3 and a successful Browser Wallet/Testnet demonstration (12/12 evidence checks). Changing one challenge character yielded `verified: false` with only `recovery_payload` failing. P1 was committed and pushed on `consolidation` as `5b96740`. This commit includes the public landing page inherited from `firebase-mcp`.
+
+## P2 — Shared checks and typed validation
+
+Base: `20_CPI.zip`, Git archive identifier `5b9674079777e4920bf9c112095cc8245acfc590`.
+
+### Changes
+
+- Introduce `validation.mjs`: shared transaction-ID and challenge patterns, input validation, recovery notice parsing, and `CpiValidationError`. Keep the existing `validateChallenge` export from `recovery_protocol.mjs`. Zod uses the same patterns; independent boundary validation remains in place. The notice parser retains the v1 format and JavaScript `Date.parse` semantics, including calendar normalization behavior.
+- Introduce `transaction_evidence.mjs`: pure predicates for finalization, execution success, transaction type, exact expected payload bytes and nonempty sender comparison. Both submission verification and full recovery verification use them without changing the public check names or successful response shapes. Non-string evidence payloads now fail the payload check rather than throwing.
+- Replace message-based error classification in HTTP and MCP with typed validation errors. A lookup dependency's error is not classified as caller input failure, even if its text or type matches a validation error. Local HTTP lookup errors return a sanitized 502 response without the old internal `detail` field; public MCP error format and messages are retained. The local API still uses a syntactic sender check, not full account-address validation.
+- Extend the Firebase source allowlist from six to eight modules; no dependency or Firebase configuration changes.
+- Add nine regression tests, for 36 expected automated test results. No UI layout, wallet connection behavior, file renames, signer, public hosting files, or Agent Card changes in P2.
+
+### Verification in the editing environment
+
+Node.js v22.16.0: 35 offline tests passed (14 protocol/verifier, 7 MCP adapter, 14 HTTP API). Full `npm test` produced 35 passes and one load failure because `@concordium/web-sdk` is not installed. No new dependency installation was attempted in this pass. JavaScript syntax checks and the eight-module Firebase preparation script passed. The Agent Card SHA-256 is unchanged: `91fabde791095610e7d45fabe4824693c63aeecc3a2e65c947724123380d4f82`.
+
+### Remaining verification
+
+Run `npm test` on Node.js 24 with the existing dependencies (36 expected passes). Repeat positive and negative checks through the local web demo using already finalized evidence, and through the local STDIO MCP Inspector. Test the Firebase emulator and deployed MCP in the later integration/deployment phase. The P2 patch does not change the live service. No live wallet, gRPC, MCP, Firebase, or badge tests are claimed for P2 in the editing environment.
+
+The shared wallet connection and five-section UI redesign remain separate work. The current timestamp semantics, challenge consumption, identity equivalence and account-alias policy are not changed by P2.
