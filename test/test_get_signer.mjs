@@ -1,3 +1,12 @@
+/**
+ * test/test_get_signer.mjs
+ *
+ * Purpose: Manual live diagnostic of normalized transaction evidence.
+ * Called by: Run node test/test_get_signer.mjs <transaction_id>; not part of npm test.
+ * Dependencies / behavior: Uses get_signer.mjs and the Testnet gRPC connection. Reads
+ *     public transaction data; no signing or fee.
+ */
+
 import { get_signer } from "../src/get_signer.mjs";
 
 const tx_id = process.argv[2];

@@ -1,3 +1,14 @@
+/**
+ * src/wallet_recovery.mjs
+ *
+ * Purpose: Browser UI controller for Bob’s challenge, Alice’s TX2 and Bob’s evidence
+ *     verification.
+ * Called by: Loaded by the root index.html; invoked by the recovery section’s buttons.
+ * Dependencies / behavior: Uses recovery_protocol.mjs, Browser Wallet API helpers and Web
+ *     SDK. Alice signs TX2 in the wallet; Bob generates challenges locally and calls POST
+ *     /api/recovery/verify without a wallet.
+ */
+
 import { detectConcordiumProvider } from "@concordium/browser-wallet-api-helpers";
 import { AccountTransactionType, DataBlob } from "@concordium/web-sdk";
 import { createChallenge, recoveryPayload } from "./recovery_protocol.mjs";

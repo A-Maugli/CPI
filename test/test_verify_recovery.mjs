@@ -1,3 +1,12 @@
+/**
+ * test/test_verify_recovery.mjs
+ *
+ * Purpose: Offline regression tests for CPI v1 protocol and core evidence verification.
+ * Called by: Executed by npm test or node --test test/test_verify_recovery.mjs.
+ * Dependencies / behavior: Uses Node test/assert, recovery_protocol.mjs and
+ *     verify_recovery.mjs with injected transaction evidence; no live blockchain requests.
+ */
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { verify_recovery } from "../src/verify_recovery.mjs";

@@ -1,3 +1,13 @@
+/**
+ * src/recovery_protocol.mjs
+ *
+ * Purpose: Shared CPI v1 protocol constants, challenge generation and payload encoding.
+ * Called by: Imported by wallet_recovery.mjs, verify_recovery.mjs and offline tests.
+ * Dependencies / behavior: Uses Web Crypto and TextEncoder available in Node.js 24 and
+ *     modern browsers. Defines raw UTF-8 Register Data payloads, not CBOR; does not manage
+ *     challenge consumption.
+ */
+
 /** CPI v1: raw UTF-8 register-data payloads (no CBOR). */
 export const REGISTER_PAYLOAD = "CPI:V1:REGISTER";
 export const RECOVERY_PREFIX = "CPI:V1:RECOVER:";

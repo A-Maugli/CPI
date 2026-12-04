@@ -1,3 +1,15 @@
+/**
+ * src/verify_recovery.mjs
+ *
+ * Purpose: Core deterministic CPI v1 recovery evidence verifier.
+ * Called by: Called by api.mjs and mcp_recovery.mjs; tests inject transaction lookup
+ *     functions.
+ * Dependencies / behavior: Uses recovery_protocol.mjs and dynamically imports
+ *     get_signer.mjs for live lookups. Evaluates twelve checks against TX1, TX2, Bob’s
+ *     challenge and caller-supplied notice time; does not authorize recovery or prove
+ *     human identity.
+ */
+
 import { REGISTER_PAYLOAD, recoveryPayload, textHex } from "./recovery_protocol.mjs";
 
 const TX_ID = /^[0-9a-fA-F]{64}$/;

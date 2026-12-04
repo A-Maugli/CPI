@@ -1,3 +1,14 @@
+/**
+ * src/wallet.mjs
+ *
+ * Purpose: Browser UI controller for Alice’s enrollment (TX1) and existing TX1 inspection.
+ * Called by: Loaded by the root index.html; handlers run on wallet connection,
+ *     registration and verification button clicks.
+ * Dependencies / behavior: Uses Browser Wallet API helpers and Web SDK RegisterData
+ *     transactions, then calls the local API via Vite to check finalization, sender and
+ *     enrollment payload. Wallet signing requires user approval.
+ */
+
 import {
     detectConcordiumProvider
 } from "@concordium/browser-wallet-api-helpers";

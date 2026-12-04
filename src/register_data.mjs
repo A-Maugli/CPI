@@ -1,3 +1,15 @@
+/**
+ * src/register_data.mjs
+ *
+ * Purpose: Standalone Node.js helpers to build unsigned Register Data transactions and
+ *     optionally sign and submit them.
+ * Called by: create_register_data is exercised by test/test_register_data.mjs;
+ *     send_register_data requires an externally supplied signer. Not used by the current
+ *     browser or MCP flow.
+ * Dependencies / behavior: Uses the Web SDK transaction builder and concordium.mjs for
+ *     nonce lookup, submission and finalization. Does not store or derive private keys.
+ */
+
 import {
     AccountAddress,
     DataBlob,

@@ -1,3 +1,13 @@
+/**
+ * src/mcp_recovery.mjs
+ *
+ * Purpose: Translate CPI verifier results and errors into MCP tool responses.
+ * Called by: Called by the tool handler in mcp.mjs; test/test_mcp_recovery.mjs injects a
+ *     lookup as the second argument.
+ * Dependencies / behavior: Uses verify_recovery.mjs. Failed evidence is a normal result;
+ *     known validation errors and sanitized lookup errors are MCP tool errors.
+ */
+
 import { verify_recovery } from "./verify_recovery.mjs";
 
 const PUBLIC_VALIDATION_ERRORS = new Set([
@@ -9,7 +19,7 @@ const PUBLIC_VALIDATION_ERRORS = new Set([
 ]);
 
 /**
- * MCP-facing adapter. The fifth argument is only for deterministic offline tests;
+ * MCP-facing adapter. The second argument is only for deterministic offline tests;
  * production always uses the Concordium Testnet lookup in verify_recovery().
  *
  * A failed evidence check is a normal result (verified:false), not an MCP error.

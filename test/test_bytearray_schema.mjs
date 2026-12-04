@@ -1,3 +1,14 @@
+/**
+ * test/test_bytearray_schema.mjs
+ *
+ * Purpose: Offline regression test for exact preservation of MCP-generated contract
+ *     parameter bytes.
+ * Called by: Executed by npm test or node test/test_bytearray_schema.mjs.
+ * Dependencies / behavior: Uses Web SDK serializeSchemaType, serializeTypeValue and
+ *     Parameter with Node assert. Tests the 112-byte setAgentURI fixture; does not access
+ *     the wallet or blockchain.
+ */
+
 import assert from "node:assert/strict";
 
 import {

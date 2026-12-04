@@ -1,3 +1,12 @@
+/**
+ * src/index.mjs
+ *
+ * Purpose: Command-line connectivity diagnostic for Concordium Testnet.
+ * Called by: Executed by npm start; not an HTTP server or MCP entry point.
+ * Dependencies / behavior: Uses concordium.mjs to print consensus and finalized block
+ *     information.
+ */
+
 import { client } from "./concordium.mjs";
 
 console.log("CPI Trusted Recovery Verifier");

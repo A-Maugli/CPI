@@ -1,3 +1,14 @@
+/**
+ * src/api.mjs
+ *
+ * Purpose: Local HTTP API for the CPI browser demonstration.
+ * Called by: Started with npm run api; wallet.mjs and wallet_recovery.mjs call it through
+ *     Vite’s /api proxy.
+ * Dependencies / behavior: Uses Node HTTP, concordium.mjs, get_signer.mjs and
+ *     verify_recovery.mjs. Binds to 127.0.0.1:3001; waits for finalization and returns TX1
+ *     checks or full recovery evidence. Not the public MCP endpoint.
+ */
+
 import { createServer } from "node:http";
 import { TransactionHash } from "@concordium/web-sdk";
 import { client } from "./concordium.mjs";

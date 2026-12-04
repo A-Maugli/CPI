@@ -1,3 +1,13 @@
+/**
+ * test/test_mcp_recovery.mjs
+ *
+ * Purpose: Offline regression tests for MCP adapter results, input validation and error
+ *     sanitization.
+ * Called by: Executed by npm test or node --test test/test_mcp_recovery.mjs.
+ * Dependencies / behavior: Uses Node test/assert, mcp_recovery.mjs and injected
+ *     transaction lookups; no live blockchain requests.
+ */
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { callRecoveryVerifier } from "../src/mcp_recovery.mjs";

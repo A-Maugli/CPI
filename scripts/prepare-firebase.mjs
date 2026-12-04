@@ -1,3 +1,15 @@
+/**
+ * scripts/prepare-firebase.mjs
+ *
+ * Purpose: Generate the Firebase deployment source directory from authoritative CPI
+ *     modules.
+ * Called by: Invoked by the functions predeploy hook in firebase.json; may also be run
+ *     manually with node scripts/prepare-firebase.mjs.
+ * Dependencies / behavior: Uses Node filesystem/path APIs; deletes and rebuilds
+ *     functions/src from an explicit six-file allowlist. Edit root src files, not
+ *     generated copies.
+ */
+
 import {
     mkdir,
     copyFile,

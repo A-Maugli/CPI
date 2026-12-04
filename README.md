@@ -8,6 +8,22 @@ Concordium Trusted Agents Hackathon 2026
 
 [Verify Concordium badge](https://agent-registry-mcp.concordium.com/v1/check-badge/JyP9WxqBAcnCGY2zmTP5y) · [Agent Card](https://cpi-recovery-verifier.web.app/.well-known/agent-card.json) · [Agent Registry](https://testnet-agent-registry.concordium.com/dashboard)
 
+## Overview of the idea in one minute
+
+Losing a cryptocurrency wallet's recovery credentials can mean permanently losing access to its assets. CPI — Concordium–Proton Integration — investigates how Proton's encrypted storage and recovery infrastructure, combined with Concordium's identity ecosystem, could help address this problem.
+
+Our long-term vision is to enable wallet recovery even after the loss of the original seed phrase, wallet password, identity object and Proton account password.
+
+The first implemented step towards this vision is the CPI Recovery Verifier.
+
+When Alice requests contact-assisted recovery of her encrypted Proton data, her trusted recovery contact, Bob, needs reliable evidence before approving the request.
+
+CPI allows Bob to compare an earlier Concordium enrollment transaction with a fresh cryptographic challenge-response transaction. An independent, deterministic verification agent checks whether both transactions were authorized by the same Concordium account.
+
+The agent is publicly accessible through MCP and has its own independently verified identity on Concordium Testnet.
+
+CPI v1 demonstrates this recovery verification mechanism. Complete wallet recovery without access to the original Concordium signing account remains a future research objective.
+
 ## Project status
 
 CPI is an operational, publicly accessible proof-of-concept recovery evidence verification service, registered in the Concordium Agent Registry.

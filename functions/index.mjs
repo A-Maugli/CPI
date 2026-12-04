@@ -1,4 +1,16 @@
 /**
+ * functions/index.mjs
+ *
+ * Purpose: Public Firebase second-generation HTTPS entry point for stateless CPI MCP
+ *     Streamable HTTP.
+ * Called by: Invoked by remote MCP clients at the deployed mcp endpoint or by the Firebase
+ *     emulator.
+ * Dependencies / behavior: Uses firebase-functions, MCP server/node SDKs and the generated
+ *     copy of src/mcp.mjs. Checks Origin and raw body length, then delegates to the shared
+ *     server factory; no private keys or Proton credentials.
+ */
+
+/**
  * CPI Recovery Verification MCP Agent
  *
  * Firebase Cloud Functions, 2nd generation.

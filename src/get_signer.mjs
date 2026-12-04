@@ -1,3 +1,14 @@
+/**
+ * src/get_signer.mjs
+ *
+ * Purpose: Retrieve and normalize blockchain transaction evidence.
+ * Called by: Called by api.mjs, verify_recovery.mjs (default lookup), and
+ *     test/test_get_signer.mjs.
+ * Dependencies / behavior: Uses concordium.mjs and the Web SDK to retrieve finalized
+ *     account transaction outcomes, sender, block time and raw Register Data bytes. Does
+ *     not itself validate the full CPI protocol.
+ */
+
 import {
     TransactionHash,
     AccountAddress

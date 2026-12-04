@@ -1,4 +1,13 @@
-/** CPI Recovery Verification MCP server — local stdio transport, read-only. */
+/**
+ * src/mcp.mjs
+ *
+ * Purpose: Shared CPI MCP server factory and local STDIO entry point.
+ * Called by: npm run mcp starts STDIO; functions/index.mjs imports createCpiMcpServer for
+ *     Streamable HTTP.
+ * Dependencies / behavior: Uses MCP server SDK, Zod and mcp_recovery.mjs. Registers the
+ *     read-only verify_recovery_evidence tool; importing this module does not start STDIO.
+ */
+
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import * as z from "zod/v4";

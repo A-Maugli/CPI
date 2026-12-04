@@ -1,3 +1,16 @@
+/**
+ * tools/concordium-mcp-signer/signer.mjs
+ *
+ * Purpose: Local Testnet smart-contract update signer for compatible MCP transaction
+ *     builder JSON.
+ * Called by: Loaded by the signer index.html; button handlers validate inputs, prepare and
+ *     request wallet approval.
+ * Dependencies / behavior: Uses Browser Wallet API helpers and Web SDK ByteArray
+ *     serialization to preserve parameter bytes. Enforces Testnet, selected sender and
+ *     zero transferred CCD; creates explorer and supported setAgentURI badge links. Does
+ *     not establish parameter semantics or transaction finality.
+ */
+
 import {
     detectConcordiumProvider
 } from "@concordium/browser-wallet-api-helpers";

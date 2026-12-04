@@ -1,3 +1,12 @@
+/**
+ * test/test_register_data.mjs
+ *
+ * Purpose: Manual live diagnostic for unsigned Register Data transaction construction.
+ * Called by: Run node test/test_register_data.mjs; not part of npm test.
+ * Dependencies / behavior: Uses register_data.mjs and Web SDK; queries the Testnet account
+ *     nonce and prints the unsigned transaction. Does not sign or submit.
+ */
+
 import { Transaction } from "@concordium/web-sdk";
 import { create_register_data } from "../src/register_data.mjs";
 
