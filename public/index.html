@@ -1,98 +1,138 @@
-<!DOCTYPE html>
+<!doctype html>
 <!--
-public/index.html
-
-Purpose: Firebase-generated default Hosting welcome page.
-Called by: Served at the public Hosting root after deployment; not the local CPI
-    demonstration.
-Dependencies / behavior: Independent of CPI verification code. Placeholder pending
-    replacement by a project landing page.
+  Purpose: Public, static CPI project landing page on Firebase Hosting.
+  Called by: Visitors to the Hosting root URL; independent of the Vite demo.
+  Dependencies: Local stylesheet and CPI logo; links to external evidence and
+  documentation. No JavaScript, wallet access, or verification logic.
 -->
-<html>
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Welcome to Firebase Hosting</title>
-
-    <!-- update the version number as needed -->
-    <script defer src="/__/firebase/13.4.0/firebase-app-compat.js"></script>
-    <!-- include only the Firebase features as you need -->
-    <script defer src="/__/firebase/13.4.0/firebase-auth-compat.js"></script>
-    <script defer src="/__/firebase/13.4.0/firebase-database-compat.js"></script>
-    <script defer src="/__/firebase/13.4.0/firebase-firestore-compat.js"></script>
-    <script defer src="/__/firebase/13.4.0/firebase-functions-compat.js"></script>
-    <script defer src="/__/firebase/13.4.0/firebase-messaging-compat.js"></script>
-    <script defer src="/__/firebase/13.4.0/firebase-storage-compat.js"></script>
-    <script defer src="/__/firebase/13.4.0/firebase-analytics-compat.js"></script>
-    <script defer src="/__/firebase/13.4.0/firebase-remote-config-compat.js"></script>
-    <script defer src="/__/firebase/13.4.0/firebase-performance-compat.js"></script>
-    <!-- 
-      initialize the SDK after all desired features are loaded, set useEmulator to false
-      to avoid connecting the SDK to running emulators.
-    -->
-    <script defer src="/__/firebase/init.js?useEmulator=true"></script>
-
-    <style media="screen">
-      body { background: #ECEFF1; color: rgba(0,0,0,0.87); font-family: Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; }
-      #message { background: white; max-width: 360px; margin: 100px auto 16px; padding: 32px 24px; border-radius: 3px; }
-      #message h2 { color: #ffa100; font-weight: bold; font-size: 16px; margin: 0 0 8px; }
-      #message h1 { font-size: 22px; font-weight: 300; color: rgba(0,0,0,0.6); margin: 0 0 16px;}
-      #message p { line-height: 140%; margin: 16px 0 24px; font-size: 14px; }
-      #message a { display: block; text-align: center; background: #039be5; text-transform: uppercase; text-decoration: none; color: white; padding: 16px; border-radius: 4px; }
-      #message, #message a { box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24); }
-      #load { color: rgba(0,0,0,0.4); text-align: center; font-size: 13px; }
-      @media (max-width: 600px) {
-        body, #message { margin-top: 0; background: white; box-shadow: none; }
-        body { border-top: 16px solid #ffa100; }
-      }
-    </style>
-  </head>
-  <body>
-    <div id="message">
-      <h2>Welcome</h2>
-      <h1>Firebase Hosting Setup Complete</h1>
-      <p>You're seeing this because you've successfully setup Firebase Hosting. Now it's time to go build something extraordinary!</p>
-      <a target="_blank" href="https://firebase.google.com/docs/hosting/">Open Hosting Documentation</a>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CPI — Concordium–Proton Integration. An open-source recovery evidence verifier, publicly accessible over MCP and registered on Concordium Testnet.">
+  <meta name="color-scheme" content="light">
+  <title>CPI — Concordium–Proton Integration</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="CPI home">CPI<span class="brand-divider" aria-hidden="true"></span><span class="brand-description">Concordium–Proton<br>Integration</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#idea">The idea</a>
+        <a href="#protocol">Protocol</a>
+        <a href="#verify">Verify</a>
+        <a href="#roadmap">Roadmap</a>
+        <a class="nav-source" href="https://github.com/A-Maugli/CPI/tree/firebase-mcp">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
     </div>
-    <p id="load">Firebase SDK Loading&hellip;</p>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow hero-eyebrow"><span class="status-dot" aria-hidden="true"></span> Concordium Trusted Agents Hackathon 2026</p>
+          <h1 id="hero-title">Bringing verifiable evidence to <em>account recovery.</em></h1>
+          <p class="hero-intro">CPI explores how Concordium and Proton can help people recover access to encrypted data and, ultimately, their digital assets.</p>
+          <p class="hero-note">A working, open-source Testnet prototype. A human makes the final recovery decision.</p>
+          <div class="actions">
+            <a class="button primary" href="https://agent-registry-mcp.concordium.com/v1/check-badge/JyP9WxqBAcnCGY2zmTP5y">Verify the agent <span aria-hidden="true">↗</span></a>
+            <a class="button outline" href="https://github.com/A-Maugli/CPI/tree/firebase-mcp">Explore the source <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <img class="project-logo" src="./assets/cpi-logo.webp" width="512" height="256" alt="CPI logo: Concordium and Proton linked by two arrows">
+          <div class="identity-strip">
+            <div class="identity-mark" aria-hidden="true">✓</div>
+            <div><strong>Verified by Concordium</strong><span>Testnet Agent #1699 · Recorded Dec 3, 2026</span></div>
+          </div>
+          <p class="identity-caption">Agent identity and Agent Card integrity, independently checked.</p>
+        </div>
+      </div>
+    </section>
 
-    <script>
-      document.addEventListener('DOMContentLoaded', function() {
-        const loadEl = document.querySelector('#load');
-        // // 🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥
-        // // The Firebase SDK is initialized and available here!
-        //
-        // firebase.auth().onAuthStateChanged(user => { });
-        // firebase.database().ref('/path/to/ref').on('value', snapshot => { });
-        // firebase.firestore().doc('/foo/bar').get().then(() => { });
-        // firebase.functions().httpsCallable('yourFunction')().then(() => { });
-        // firebase.messaging().requestPermission().then(() => { });
-        // firebase.storage().ref('/path/to/ref').getDownloadURL().then(() => { });
-        // firebase.analytics(); // call to activate
-        // firebase.analytics().logEvent('tutorial_completed');
-        // firebase.performance(); // call to activate
-        //
-        // // 🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥
+    <section class="section" id="idea" aria-labelledby="idea-title">
+      <div class="container">
+        <div class="section-heading"><p class="eyebrow">01 / The idea</p><h2 id="idea-title">CPI in one minute</h2></div>
+        <p class="lead">Losing a wallet's recovery credentials can mean losing access to its assets. CPI investigates how Proton Mail, Proton Pass and Proton's recovery mechanisms, combined with Concordium's identity ecosystem, could help prevent that loss.</p>
+        <div class="two-col">
+          <article class="panel vision-panel">
+            <p class="panel-label">Original research vision</p>
+            <h3>Recover even after complete credential loss</h3>
+            <p>Securely retain wallet recovery data in Proton and eventually recover it even after loss of the wallet seed phrase, password, identity object and Proton account password.</p>
+            <p class="small-note">This complete recovery architecture is a research goal, not an implemented feature.</p>
+          </article>
+          <article class="panel implemented-panel">
+            <p class="panel-label">Implemented · CPI v1</p>
+            <h3>Evidence for a trusted recovery contact</h3>
+            <p>Alice registers a Concordium account with Bob before losing access to her encrypted Proton data. During recovery, CPI checks a fresh challenge-response from that same account. Bob considers the result before deciding in Proton.</p>
+            <p class="small-note">Requires Alice to retain access to her original Concordium signing account and a separate means of resetting her Proton password.</p>
+          </article>
+        </div>
+      </div>
+    </section>
 
-        try {
-          let app = firebase.app();
-          let features = [
-            'auth', 
-            'database', 
-            'firestore',
-            'functions',
-            'messaging', 
-            'storage', 
-            'analytics', 
-            'remoteConfig',
-            'performance',
-          ].filter(feature => typeof app[feature] === 'function');
-          loadEl.textContent = `Firebase SDK loaded with ${features.join(', ')}`;
-        } catch (e) {
-          console.error(e);
-          loadEl.textContent = 'Error loading the Firebase SDK, check the console.';
-        }
-      });
-    </script>
-  </body>
+    <section class="section protocol-section" id="protocol" aria-labelledby="protocol-title">
+      <div class="container">
+        <div class="section-heading"><p class="eyebrow">02 / The protocol</p><h2 id="protocol-title">Two transactions. One account.</h2><p class="lead">Concordium provides the evidence. CPI evaluates it. Bob makes the decision.</p></div>
+        <ol class="steps">
+          <li><span class="step-number" aria-hidden="true">01</span><p class="step-label">Before recovery</p><h3>Enroll</h3><p>Alice submits a Register Data transaction (TX1) and sends its ID to Bob from her working Proton mailbox.</p><code>CPI:V1:REGISTER</code></li>
+          <li><span class="step-number" aria-hidden="true">02</span><p class="step-label">During recovery</p><h3>Challenge</h3><p>Bob checks the recovery notification independently, generates a fresh 32-byte random challenge and sends it to Alice.</p></li>
+          <li><span class="step-number" aria-hidden="true">03</span><p class="step-label">During recovery</p><h3>Respond</h3><p>Alice submits TX2 from the registered Concordium account with Bob's challenge and returns its transaction ID.</p><code>CPI:V1:RECOVER:&lt;challenge&gt;</code></li>
+          <li><span class="step-number" aria-hidden="true">04</span><p class="step-label">Decision support</p><h3>Verify</h3><p>CPI retrieves both transactions, checks their exact sender, payloads, finality, success and timing. Bob retains the final decision.</p></li>
+        </ol>
+        <aside class="boundary"><strong>What the result means</strong><p>A successful result is evidence of account-control continuity. CPI does not authenticate Proton notifications, prove natural-person identity, detect key compromise, enforce single-use challenges or authorize recovery.</p></aside>
+      </div>
+    </section>
+
+    <section class="section" id="verify" aria-labelledby="verify-title">
+      <div class="container">
+        <div class="section-heading"><p class="eyebrow">03 / Explore the working prototype</p><h2 id="verify-title">Don't just take our word for it.</h2><p class="lead">Inspect real Testnet transactions, call the public MCP service, and verify the agent's registered identity.</p></div>
+        <div class="two-col evidence-grid">
+          <article class="panel evidence-panel">
+            <p class="panel-label">Recovery evidence · Read-only</p>
+            <h3>Call the CPI verifier</h3>
+            <p>The same deterministic verification engine powers the local web demo, STDIO MCP server and public Streamable HTTP MCP service.</p>
+            <dl class="endpoint-details"><dt>Public MCP endpoint</dt><dd><code class="endpoint">https://europe-west1-cpi-recovery-verifier.cloudfunctions.net/mcp</code></dd><dt>Tool</dt><dd><code>verify_recovery_evidence</code></dd></dl>
+            <p class="small-note">Connect using an MCP client, such as MCP Inspector. This is a protocol endpoint, not a regular web page.</p>
+            <a class="text-link" href="https://github.com/A-Maugli/CPI/blob/firebase-mcp/docs/MCP.md">MCP instructions <span aria-hidden="true">↗</span></a>
+            <details class="example"><summary>Try a reproducible Testnet example</summary><p>Connect via Streamable HTTP, list tools, select <code>verify_recovery_evidence</code> and paste these arguments.</p><pre><code>{
+  "registration_tx_id": "7439a3b23f57a26cdce323c7eb2a5faa1a31eac2ccce0cf65785d824697cccf0",
+  "recovery_tx_id": "02e1babb8d58d62030facf40bec33de23693b2f93a4c137e0ce2fad893fbc57d",
+  "challenge": "5252f02fc5dd938efcc86a67980b98165bf687eaf900d7ed0f512f601c3c026a",
+  "recovery_notification_time": "2026-12-02T15:50:04.605Z"
+}</code></pre><p>Expected: <code>verified: true</code>, 12 successful checks and no failed checks, if Testnet lookup is available. The notice timestamp is simulated. Change one hexadecimal digit in the challenge to try the negative case.</p></details>
+            <div class="evidence-links"><a href="https://ccdexplorer.io/testnet/transaction/7439a3b23f57a26cdce323c7eb2a5faa1a31eac2ccce0cf65785d824697cccf0">TX1 · Enrollment ↗</a><a href="https://ccdexplorer.io/testnet/transaction/02e1babb8d58d62030facf40bec33de23693b2f93a4c137e0ce2fad893fbc57d">TX2 · Response ↗</a></div>
+          </article>
+          <article class="panel evidence-panel agent-panel">
+            <p class="panel-label">Agent identity · CIS-8004</p>
+            <h3>Verify CPI itself</h3>
+            <p>CPI has its own registered on-chain identity. Its publicly hosted Agent Card is bound to the registry by a SHA-256 metadata hash.</p>
+            <dl class="agent-details"><div><dt>Agent</dt><dd>CPI Recovery Verifier</dd></div><div><dt>Network / ID</dt><dd>Testnet / #1699</dd></div><div><dt>Token address</dt><dd><code>JyP9WxqBAcnCGY2zmTP5y</code></dd></div></dl>
+            <div class="recorded-result"><div><strong>14/14</strong><span>Badge checks passed</span></div><div><strong>0</strong><span>Reported issues</span></div><p>Recorded successful check · December 3, 2026</p></div>
+            <div class="actions evidence-actions"><a class="button primary" href="https://agent-registry-mcp.concordium.com/v1/check-badge/JyP9WxqBAcnCGY2zmTP5y">Check badge now ↗</a><a class="button secondary" href="/.well-known/agent-card.json">Agent Card ↗</a></div>
+            <div class="evidence-links"><a href="https://ccdexplorer.io/testnet/transaction/2dae88702d7058b468d34ca88ce5ccde30eb223ac5a9a0ed88542fc13568653d">Agent registration ↗</a><a href="https://ccdexplorer.io/testnet/transaction/f0cca66bfeae1607f323207bdd4f7fa4ec622a6feece97638c1f2a394e66081d">Metadata hash update ↗</a></div>
+            <p class="small-note">The badge verifies registered identity and metadata integrity, not the correctness of recovery decisions. Use the live check to confirm current status.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section utility-section" aria-labelledby="signer-title">
+      <div class="container utility-grid">
+        <div><p class="eyebrow">04 / A reusable developer tool</p><h2 id="signer-title">Concordium MCP Transaction Signer</h2><p class="lead">A practical by-product of building CPI: submit MCP-generated contract parameters with the Browser Wallet, without exporting private keys or writing contract-specific serializers.</p><p>The local signer uses a dynamic ByteArray schema and verifies exact byte preservation. We demonstrated it with the Agent Registry's <code>setAgentURI</code> operation on Testnet.</p><a class="text-link" href="https://github.com/A-Maugli/CPI/tree/firebase-mcp/tools/concordium-mcp-signer">Signer source and documentation ↗</a></div>
+        <div class="utility-flow" aria-label="MCP transaction signer workflow"><div><span>01</span><strong>MCP transaction builder</strong><code>parameter_hex</code></div><div><span>02</span><strong>Local signer</strong><small>Validate · Preserve exact bytes</small></div><div><span>03</span><strong>Concordium Browser Wallet</strong><small>Human approval · Sign and submit</small></div><p>Testnet only. Zero-CCD transfers; fees apply. Byte preservation is not semantic verification: review the actual transaction before signing.</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="roadmap" aria-labelledby="roadmap-title">
+      <div class="container roadmap-grid">
+        <div><p class="eyebrow">05 / Path to production</p><h2 id="roadmap-title">From proof of concept to real recovery.</h2><p class="lead">CPI v1 is an operational Testnet experiment, not a production wallet recovery service.</p></div>
+        <div><ul class="roadmap-list"><li><strong>Strengthen the recovery workflow</strong><p>Bind challenges to recovery requests, enforce expiration and single use, and handle enrollment revocation and account changes.</p></li><li><strong>Protect a public service</strong><p>Add abuse protection, appropriate authentication, monitoring, privacy safeguards and independent security assessment before a Mainnet launch.</p></li><li><strong>Investigate identity continuity</strong><p>Explore privacy-preserving verification across newly issued identities without access to the original wallet secrets, alongside a secure mechanism to retrieve previously stored recovery data.</p></li></ul><a class="text-link" href="https://github.com/A-Maugli/CPI/blob/firebase-mcp/docs/SECURITY.md">Security and current limitations ↗</a></div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container footer-grid"><div><p class="footer-brand">CPI <span>— Concordium–Proton Integration</span></p><p>Concordium Trusted Agents Hackathon 2026 · Open-source MIT-licensed proof of concept.</p><p>Independent project; not an official Proton product or an endorsement by Proton.</p></div><div class="footer-links"><a href="https://github.com/A-Maugli/CPI/tree/firebase-mcp">Source code ↗</a><a href="https://github.com/A-Maugli/CPI/blob/firebase-mcp/docs/ARCHITECTURE.md">Architecture ↗</a><a href="https://github.com/A-Maugli/CPI/blob/firebase-mcp/CREDITS.md">Credits ↗</a><a href="/.well-known/agent-card.json">Agent Card ↗</a></div></div></footer>
+</body>
 </html>
