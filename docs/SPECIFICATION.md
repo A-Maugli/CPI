@@ -1,7 +1,9 @@
 # CPI v1 — Functional specification
 
-**Version:** 0.1 (draft)  
-**Date:** 2026-12-01  
+**Version:** 1.0 (implemented Testnet prototype; consolidation review)
+
+**Date:** 2026-12-04
+
 **Target:** Concordium Trusted Agents Hackathon, Testnet demo
 
 ## 1. Purpose
@@ -51,8 +53,8 @@ This is a user-facing **workflow**, not a promise of an existing Concordium or P
 
 1. Alice resets her Proton password via a **separate Proton-supported method** and regains access to her mailbox, although older encrypted data may remain inaccessible.
 2. Alice initiates Proton contact-assisted data recovery. Bob receives the genuine Proton request/notification.
-3. After independently viewing the Proton recovery notification, **Bob—not Alice—creates** a fresh, unpredictable request challenge (at least 128 bits). Bob sends the challenge to Alice through their established contact channel and keeps a copy (for example, the sent email) associated with this recovery request. The challenge must **not** contain the Proton recovery link, token or other recovery secret.
-4. Alice prepares **TX2**, another Register Data transaction, from the **same Concordium account A** as TX1. Its payload contains the CPI version, recovery operation and the challenge (or hash of challenge).
+3. After independently viewing the Proton recovery notification, **Bob—not Alice—creates** a fresh, unpredictable request challenge (32 bytes / 256 bits in CPI v1). Bob sends the challenge to Alice through their established contact channel and keeps a copy (for example, the sent email) associated with this recovery request. The challenge must **not** contain the Proton recovery link, token or other recovery secret.
+4. Alice prepares **TX2**, another Register Data transaction, from the **same Concordium account A** as TX1. Its payload contains the CPI version, recovery operation and the exact challenge.
 5. Alice signs/submits TX2 and waits for finalization.
 6. Alice sends Bob a new email from her Proton address with the **TX2 transaction ID** and verification instructions.
 7. Bob uses CPI Verifier (or a trusted third-party verifier) to validate TX1, TX2 and the recovery challenge, then decides whether to approve the request in Proton's own interface.
@@ -63,19 +65,21 @@ This is a user-facing **workflow**, not a promise of an existing Concordium or P
 
 ## 6. Transaction verification
 
-Proposed function:
+Implemented function (`src/verify_recovery.mjs`):
 
 ```text
-verify_recovery(registration_tx_id, recovery_tx_id, challenge, recovery_notice_time, network)
+verify_recovery(registrationTxId, recoveryTxId, challenge, recoveryNoticeTime, getTransaction = null)
 ```
+
+The optional fifth argument is a transaction lookup dependency for offline tests, not a network selector. Production uses the fixed Concordium Testnet gRPC connection. The HTTP and MCP adapters accept four input fields.
 
 Verification rules:
 
-1. Both transaction IDs resolve **on the explicitly selected network**.
+1. Both transaction IDs are looked up on the configured Concordium Testnet.
 2. TX1 and TX2 are **finalized, successful account transactions** of type `RegisterData`.
 3. Their payloads are correctly parsed and tagged `CPI:V1:REGISTER` and `CPI:V1:RECOVER` respectively.
 4. Both transactions originate from the **same underlying account**, using exactly matching sender addresses in v1. Concordium address-alias equivalence is **not handled in v1**; such cases may cause a false rejection (fail closed).
-5. The finalized block timestamp of TX2 is later than that of TX1 **and later than the timestamp of the genuine Proton recovery notification received by Bob**. Bob supplies that notification time as trusted context; a time typed by Alice without independent confirmation is not sufficient.
+5. TX1 predates the caller-supplied notification time; TX2 postdates both TX1 and the notification time. Bob supplies that notification time as trusted context; a time typed by Alice without independent confirmation is not sufficient.
 6. The TX2 challenge matches the fresh challenge **created by Bob and sent to Alice** for this particular Proton notification. Bob can confirm the expected challenge from his retained sent message.
 7. Bob uses each challenge for one recovery decision only. A **stateless CPI verifier cannot globally enforce one-time consumption**: rechecking the same TX2 with the same inputs can give the same result. It must not claim that a challenge is unused or a recovery request newly approved. The required TX2 timestamp check does not itself prevent replay.
 8. The verifier returns evidence and detailed failure reasons; it **does not automatically instruct Proton to unlock data**.
@@ -88,16 +92,31 @@ Sample output (illustrative, not a real chain result):
   "network": "testnet",
   "registration_tx_id": "<TX1>",
   "recovery_tx_id": "<TX2>",
-  "same_account": true,
   "registered_account": "<TX1_SENDER_ADDRESS>",
-  "recovery_after_request": true,
-  "challenge_matched": true,
-  "badge_verified": null,
-  "explanation": "The two finalized transactions were authorized by the same Concordium account."
+  "recovery_account": "<TX2_SENDER_ADDRESS>",
+  "registration_timestamp": "<TX1 block time>",
+  "recovery_timestamp": "<TX2 block time>",
+  "recovery_notification_time": "<Bob-supplied notice time>",
+  "checks": {
+    "registration_finalized": true,
+    "recovery_finalized": true,
+    "registration_success": true,
+    "recovery_success": true,
+    "registration_type": true,
+    "recovery_type": true,
+    "registration_payload": true,
+    "recovery_payload": true,
+    "same_sender": true,
+    "registration_before_notification": true,
+    "registration_before_recovery": true,
+    "recovery_after_notification": true
+  },
+  "failed_checks": [],
+  "explanation": "Evidence of Concordium account-control continuity only; Bob decides in Proton. Not a proof of unused challenge or natural-person identity."
 }
 ```
 
-The badge field is separate: agent verification must **not** be presented as user verification.
+Badge verification is a separate operation and is not included in this recovery result.
 
 ## 7. Additional operations
 
@@ -122,7 +141,7 @@ CPI v1 does not implement revocation. A later version may add an on-chain revoca
 ### Stateless recovery challenge (v1)
 
 1. Bob receives and independently inspects the **genuine Proton recovery notice**. The notice and its URL are not uploaded to CPI or published on-chain.
-2. Bob generates a fresh, unpredictable **128-bit or 256-bit random value** locally. He may add a short human-readable label (e.g. `recovery 2026-12-01`). He sends the challenge to Alice and retains his sent message as the record of which challenge belongs to this notification.
+2. Bob generates a fresh, unpredictable **256-bit random value** locally. He may add a short human-readable label (e.g. `recovery 2026-12-01`). He sends the challenge to Alice and retains his sent message as the record of which challenge belongs to this notification.
 3. Alice receives Bob’s challenge through their established communication channel.
 4. Alice commits to the challenge in TX2. CPI checks its exact value against the one Bob supplies to verification; TX2 must be finalized after the trusted time of the Proton notification.
 5. Bob approves or rejects the **one** Proton request himself, then treats that challenge as consumed for his own decision-making and does not reuse it for another recovery attempt.
@@ -135,11 +154,11 @@ A value derived only from Proton notification text or timestamps may be predicta
 
 The display `From:` address alone can be spoofed. Repeating an `email_sender` field inside the message or an attachment **does not authenticate it**; the same attacker can forge both. Bob should rely on the previously retained enrollment correspondence, mail-client anti-spoofing checks, and his independent verification of TX1. SPF/DKIM/DMARC can strengthen domain authentication but cannot by themselves identify the human sender. Mailbox compromise or a forged original enrollment message remain risks.
 
-### Remaining implementation choices
+### Implemented choices and remaining limitation
 
-- **Transaction schema:** precise binary payload encoding and network parsing; at most 256 registered data bytes.
-- **Account aliases:** full canonical handling is deferred beyond v1. The v1 verifier will compare sender addresses directly, and explicitly flag that alternate aliases of one account may be rejected.
-- **Verifier interface:** small CLI plus an MCP-exposed verification tool. The actual MCP package and SDK integration require implementation and tests.
+- **Transaction schema:** exact raw UTF-8 markers; the recovery challenge is represented by 64 lowercase hexadecimal characters.
+- **Account aliases:** v1 compares sender address strings directly; alias equivalence is deferred.
+- **Verifier interfaces:** local HTTP API, local STDIO MCP and public Streamable HTTP MCP. The independent manual CLI diagnostic reads transaction evidence.
 
 ## 10. Explicit non-goals and trust limits
 

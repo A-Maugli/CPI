@@ -10,19 +10,13 @@ Concordium Trusted Agents Hackathon 2026
 
 ## Overview of the idea in one minute
 
-Losing a cryptocurrency wallet's recovery credentials can mean permanently losing access to its assets. CPI — Concordium–Proton Integration — investigates how Proton's encrypted storage and recovery infrastructure, combined with Concordium's identity ecosystem, could help address this problem.
+Losing a cryptocurrency wallet's recovery credentials can mean permanently losing access to its assets. CPI investigates how Proton Mail and Proton Pass, Proton's recovery mechanisms and Concordium's identity ecosystem could help address this problem.
 
-Our long-term vision is to enable wallet recovery even after the loss of the original seed phrase, wallet password, identity object and Proton account password.
+Our original research vision is wallet recovery even after losing the seed phrase, wallet password, identity object and Proton account password. CPI v1 does not yet implement that entire vision.
 
-The first implemented step towards this vision is the CPI Recovery Verifier.
+The implemented prototype addresses one specific step: helping Bob, Alice's designated Proton recovery contact, evaluate a recovery request. Before losing access, Alice registers her Concordium account with a blockchain transaction (TX1) and sends its identifier to Bob. During recovery, Bob generates a fresh random challenge, and Alice responds with a second transaction (TX2) from the same account. CPI independently checks the transactions, their exact payloads, account-control continuity and timing.
 
-When Alice requests contact-assisted recovery of her encrypted Proton data, her trusted recovery contact, Bob, needs reliable evidence before approving the request.
-
-CPI allows Bob to compare an earlier Concordium enrollment transaction with a fresh cryptographic challenge-response transaction. An independent, deterministic verification agent checks whether both transactions were authorized by the same Concordium account.
-
-The agent is publicly accessible through MCP and has its own independently verified identity on Concordium Testnet.
-
-CPI v1 demonstrates this recovery verification mechanism. Complete wallet recovery without access to the original Concordium signing account remains a future research objective.
+The verification engine is publicly accessible through MCP and has its own independently verified Concordium Testnet identity. Bob retains the final decision in Proton. The prototype assumes Alice still has access to her Concordium signing account and a separate means of resetting her Proton password; complete recovery after loss of those signing keys remains future research.
 
 ## Project status
 
@@ -415,9 +409,11 @@ The generated `functions/src/` directory must not be edited directly.
 
 ### Local emulator testing
 
-With Firebase CLI configured:
+With Firebase CLI configured (install the Functions dependencies first):
 
 ```bash
+(cd functions && npm ci)
+node scripts/prepare-firebase.mjs
 firebase emulators:start --only functions --project cpi-recovery-verifier
 ```
 
@@ -701,6 +697,8 @@ This does not constitute a comprehensive application security audit.
 - [Architecture and flow](docs/ARCHITECTURE.md)
 - [Security and privacy](docs/SECURITY.md)
 - [MCP integration](docs/MCP.md)
+- [Firebase deployment](docs/DEPLOYMENT.md)
+- [Concordium agent registration and badge verification](agent-registry/AGENT_REGISTRATION.md)
 - [Hackathon plan and acceptance criteria](docs/HACKATHON.md)
 - [Concordium MCP Transaction Signer](tools/concordium-mcp-signer/README.md)
 - [Credits and acknowledgments](CREDITS.md)

@@ -7,7 +7,7 @@ The CPI MCP server wraps the **existing** `verify_recovery()` implementation; it
 From the CPI repository directory:
 
 ```bash
-npm install
+npm ci
 npm test
 npm run mcp
 ```
@@ -57,5 +57,17 @@ Use the inspector first, to separate server issues from client configuration.
 - A valid result proves an exact transaction/challenge/account match **under caller-provided notification time**, not that Proton issued an authentic recovery notification.
 - The verifier does not attest a natural person's identity and does not guarantee challenge freshness or single-use.
 - Failed blockchain evidence returns `verified:false`; invalid input or RPC failure returns an MCP tool error.
-- The tool is exposed locally over stdio only; a publicly hosted MCP or HTTPS Agent Card endpoint is separate future work.
-- Registration in CIS-8004 and obtaining a Verified by Concordium badge are **not part of this milestone**.
+- Both STDIO and the public Streamable HTTP endpoint expose the same tool and shared verification engine.
+- Agent identity and badge verification are separate from user recovery evidence.
+
+## Public Streamable HTTP service
+
+Start `npx @modelcontextprotocol/inspector`, select Streamable HTTP, and connect to:
+
+`https://europe-west1-cpi-recovery-verifier.cloudfunctions.net/mcp`
+
+List tools, select `verify_recovery_evidence`, and use the same example arguments above. No local API, Vite process, wallet, or Proton credentials are required. The endpoint is a protocol service, not an ordinary browser page.
+
+The service is anonymous and read-only; it has no dedicated application-level rate limiter. See [deployment guide](DEPLOYMENT.md) for operational controls.
+
+CPI is registered as Testnet Agent #1699. [Public Agent Card](https://cpi-recovery-verifier.web.app/.well-known/agent-card.json) · [Independent badge verification](https://agent-registry-mcp.concordium.com/v1/check-badge/JyP9WxqBAcnCGY2zmTP5y). No A2A server is implemented.

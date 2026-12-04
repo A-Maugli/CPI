@@ -4,16 +4,18 @@
 
 ## MVP acceptance criteria
 
-- [ ] Public repository with specification, setup, license, security notes
-- [ ] Two real Concordium Testnet `RegisterData` transactions from the same account
+Recorded status as of December 4, 2026; unchecked items require evidence or remain open. The deadline above is from the existing project brief, not independently reverified in this review.
+
+- [x] Public repository with specification, setup, license, security notes
+- [x] Two real Concordium Testnet `RegisterData` transactions from the same account
 - [ ] Third comparison transaction from a different account as a negative test
-- [ ] CLI/API verifier reads TX IDs and returns sender, block time, type, status, payload
+- [x] CLI/API verifier reads TX IDs and returns sender, block time, type, status, payload
 - [ ] Verification rejects mismatched exact sender address (alias handling deferred), network, payload, non-finalized transaction, wrong Bob-generated challenge, and TX2 not later than the authentic Proton notification time
-- [ ] Registration of CPI Verifier Agent in Concordium Testnet Agent Registry
-- [ ] Published Agent Card, valid badge, verified via MCP
-- [ ] Deterministic evidence report plus clear warning about key compromise and lack of identity guarantee
+- [x] Registration of CPI Verifier Agent in Concordium Testnet Agent Registry
+- [x] Published Agent Card, valid badge, verified via MCP
+- [x] Deterministic evidence report plus clear warning about key compromise and lack of identity guarantee
 - [ ] Demo showing legitimate recovery and rejected fraudulent recovery
-- [ ] Public CCDExplorer links for Testnet TXs and agent registration
+- [x] Public CCDExplorer links for Testnet TXs and agent registration
 - [ ] Demo video <= 3 minutes
 - [ ] Mainnet production path with privacy and operational safeguards
 

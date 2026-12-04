@@ -33,13 +33,35 @@ sequenceDiagram
     B->>P: Human decision through Proton interface
 ```
 
-The **agent's own Concordium Registry badge** is a distinct, parallel trust check: clients verify who operates CPI before accepting its reports. Alice's TX1/TX2 prove control continuity of Alice's account, not the agent's identity.
+The **agent's own Concordium Registry badge** is a distinct, parallel trust check: clients can verify the registered owner account and metadata integrity before accepting its reports. Alice's TX1/TX2 provide evidence of control continuity of Alice's account, not the agent's identity or Alice's natural-person identity.
 
-## Implementation plan
+## Implemented software architecture
 
-- `src/chain/`: network-specific transaction lookup and normalization, exact sender-address comparison (aliases deferred).
-- `src/verify/`: pure validation rules.
-- `src/agent/`: MCP-accessible `verify_recovery` tool and agent metadata.
-- `examples/`: sanitized test inputs, sample verification report.
+```mermaid
+flowchart TD
+    UI[Root index.html] --> W[wallet.mjs / wallet_recovery.mjs]
+    W --> BW[Browser Wallet: TX1 and TX2]
+    BW --> C[Concordium Testnet]
+    W -->|Vite /api proxy| API[api.mjs]
+    CLI[Local MCP client] -->|STDIO| MCP[mcp.mjs: shared factory]
+    REM[Remote MCP client] -->|Streamable HTTP| F[Firebase functions/index.mjs]
+    F --> MCP
+    MCP --> A[mcp_recovery.mjs]
+    A --> V[verify_recovery.mjs]
+    API --> V
+    API --> G[get_signer.mjs]
+    V --> G
+    V --> P[recovery_protocol.mjs]
+    W --> P
+    G --> N[concordium.mjs: gRPC]
+    N --> C
+    S[Local MCP Transaction Signer] -->|Owner approval| BW
+```
 
-These are **planned modules**, not implemented in this initial specification repository.
+The web demonstration and the public MCP service share the same verification engine, not the same HTTP server. The Firebase predeploy script copies six source modules into `functions/src/` so that the cloud entry point can import the common MCP factory. The generated directory is not authoritative source.
+
+The signer is a separate local administrative tool. It accepts MCP-built contract-update parameters and requests approval in the Browser Wallet; it does not participate in TX1/TX2 verification.
+
+The public Agent Card is a static Firebase Hosting resource. Its exact bytes are bound to Testnet Agent #1699 by the CIS-8004 metadata hash. This is separate from the recovery evidence and does not attest the correctness of every verification report.
+
+See the source file headers, [MCP guide](MCP.md), [deployment guide](DEPLOYMENT.md), and [agent registration guide](../agent-registry/AGENT_REGISTRATION.md).
