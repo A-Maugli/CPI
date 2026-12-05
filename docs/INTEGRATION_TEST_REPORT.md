@@ -1,0 +1,152 @@
+# CPI v1 integration test report — P6
+
+Date: 2026-12-05 (UTC). Repository: https://github.com/A-Maugli/CPI. Branch: `consolidation`.
+Tested local baseline: `bf27cb818db0117ca3f3d985b580a79c41ed62a0` (`28_CPI.zip`).
+
+## Scope and evidence
+
+P6.1–P6.8 acceptance checks passed as reported by the developer in the project conversation. This report consolidates those terminal outputs, manual confirmations and explorer excerpts; it is not an independent rerun of the live tests. The archive identifier and source-level assertions were inspected during report preparation. P6.7 covers the earlier public deployment, not the tested local revision. No merge or deployment is authorized by this report.
+
+CPI v1 verifies Concordium account-control continuity. Bob retains the Proton recovery decision. The tests use simulated recovery notification timestamps, not actual Proton notifications or completed Proton recovery. They do not establish natural-person identity, challenge non-reuse, or the original IDP-based recovery vision.
+
+## P6.1 — Source and automated regression tests
+
+Developer environment: Node.js v24.22.3, npm 12.2.1, Firebase CLI 15.37.0, MSYS2 UCRT64. Clean branch synchronized with origin at the baseline commit.
+
+- `npm ci`: 79 packages added, 80 audited; `npm audit`: zero reported vulnerabilities.
+- `npm test`: 48 passed, zero failed (14 verifier, 7 MCP adapter, 1 SDK ByteArray, 14 HTTP API, 12 wallet session). The SDK fixture verifies 112-byte serialization.
+- `npx --no-install vite build`: Vite 8.4.0, 293 modules transformed; successful build in 435 ms. This builds the local demo, not Firebase Hosting.
+- `git status` and `git diff --check`: clean.
+
+Earlier editing-environment run: Node.js v22.16.0, 47 passes and one load failure due to missing `@concordium/web-sdk`. The developer's complete 48/48 run resolves that environment-specific coverage gap. Audit results are point-in-time findings, not a security guarantee.
+
+## P6.2 — Local Web Demo
+
+Run `npm run dev` and `npm run api`. The developer confirmed wallet connection/disconnection, independent five-section inputs, challenge generation, real TX1/TX2 submissions and wallet-free Bob verification. Disconnect disables submission buttons; lookup remains available without a wallet. No automatic cross-role copying is required. The connected-account warning is retained.
+
+### Shared live Testnet fixture
+
+| Field | Value |
+|---|---|
+| Account | `4rjwyvh1DB2vVJgKogi6BQNUDTFHEfohhA1d8dNex2StgBgYSe` |
+| TX1 | `c7b751b104c91836164e3d69dd1e5889f0718c07fc53505eba80148da1951299` |
+| TX1 block height | 51685827 |
+| TX1 block hash | `98dfa7f4605951e82242a96c7d823d6fccd4e835bd310a832b3941e2bccc2698` |
+| TX1 UTC | `2026-12-05T00:33:13.341Z` |
+| Simulated notice UTC | `2026-12-05T00:34:00.001Z` |
+| Challenge | `269e00648bbf0a5df21359cc74bf4bfa59c58af9d99b48677263174f908f0289` |
+| TX2 | `3a826ba6516ab26a05b4b4301b393b4f0f117b712fb1c283bfea24ac333e384c` |
+| TX2 block height | 51685897 |
+| TX2 block hash | `3f84c2f41be5285d169406e68f2cd461dbf7112a024ebdf18914c8cd2edec455` |
+| TX2 UTC | `2026-12-05T00:35:33.341Z` |
+
+Both transactions finalized successfully, type `registerData`, same sender. TX1 payload is UTF-8 `CPI:V1:REGISTER` (`4350493a56313a5245474953544552`); TX2 is UTF-8 `CPI:V1:RECOVER:` followed by the exact challenge above. Submission checks matched sender, type and payload. TX1 precedes the simulated notice by 46.660 s; TX2 follows it by 93.340 s.
+
+| Verification case | Result |
+|---|---|
+| Correct inputs | `verified: true`, all 12 checks true |
+| Challenge last character changed from `9` to `a` | `verified: false`, `recovery_payload` only |
+| Correct challenge, notice `2026-12-05T00:36:00.001Z` | `verified: false`, `recovery_after_notification` only |
+| Wrong challenge and later notice | Both checks fail, no other failures |
+
+The web double-negative used `2026-12-06T00:34:00.001Z`. A failed Utility lookup was traced to an extra hex character in a pasted transaction ID, not a wallet or lookup defect. Corrected lookup and connected-account TX1 check passed.
+
+The twelve checks are `registration_finalized`, `recovery_finalized`, `registration_success`, `recovery_success`, `registration_type`, `recovery_type`, `registration_payload`, `recovery_payload`, `same_sender`, `registration_before_notification`, `registration_before_recovery`, and `recovery_after_notification`.
+
+## P6.3 — Local HTTP API
+
+Base URL: `http://127.0.0.1:3001/api`. Ten developer-reported curl checks passed using the shared fixture.
+
+| Request / case | Observed result |
+|---|---|
+| GET `/transaction/$TX1` | 200, exact evidence |
+| GET `/transaction/$TX2` | 200, exact evidence |
+| GET `/transaction/$TX1/wait?sender=$ACCOUNT` | 200, verified, three submission checks |
+| GET `/transaction/$TX2/wait?sender=$ACCOUNT&kind=recovery&challenge=$CHALLENGE` | 200, verified, three submission checks |
+| POST `/recovery/verify`, correct inputs | 200, verified, 12 checks |
+| POST, wrong challenge | 200, false, `recovery_payload` |
+| POST, later notice | 200, false, `recovery_after_notification` |
+| POST, both errors | 200, false, both checks |
+| POST, challenge `1234` | 400, invalid challenge |
+| GET, TX1 with extra `E` | 404, unknown API endpoint |
+
+Responses reported `Cache-Control: no-store`. A negative evidence result is not a transport error. Invalid input and backend failures are distinct from a valid negative result.
+
+## P6.4 — Local STDIO MCP
+
+`npx @modelcontextprotocol/inspector node src/mcp.mjs`. Server `cpi-recovery-verifier`, version `1.0.0`; tool `verify_recovery_evidence`. Four inputs; read-only, non-destructive, idempotent and open-world annotations confirmed.
+
+Eight manual checks passed: discovery, positive evidence, wrong challenge, later notice, both errors, invalid challenge, missing timezone, and identical TX1/TX2. Invalid requests were rejected at the schema or tool boundary. Structured/text consistency was not independently inspected on the wire; the source test in `test/test_mcp_recovery.mjs` explicitly asserts `assert.deepEqual(JSON.parse(result.content[0].text), result.structuredContent)` for a positive adapter response, covered by P6.1.
+
+## P6.5 — Firebase source preparation
+
+`(cd functions && npm ci && npm audit)`: 234 packages added, 235 audited, zero reported vulnerabilities. Warnings: deprecated `node-domexception@1.0.0`; blocked postinstall scripts for `@firebase/util@1.15.3` and `protobufjs@7.6.6`. No additional scripts were approved; the emulator subsequently worked. These warnings remain relevant to future clean installations.
+
+`node scripts/prepare-firebase.mjs` generated eight byte-identical copies, confirmed by `cmp`: `mcp.mjs`, `mcp_recovery.mjs`, `verify_recovery.mjs`, `recovery_protocol.mjs`, `validation.mjs`, `transaction_evidence.mjs`, `get_transaction_evidence.mjs`, `testnet_client.mjs`. Git remained clean. Generated copies are not authoritative sources.
+
+## P6.6 — Firebase Emulator Streamable HTTP MCP
+
+`firebase emulators:start --only functions --project cpi-recovery-verifier` on Node.js 24. Endpoint `http://127.0.0.1:5001/cpi-recovery-verifier/europe-west1/mcp`. Eight Inspector checks corresponding to P6.4 passed over Streamable HTTP. Two additional curl checks passed:
+
+- POST with `Origin: https://example.com`, JSON `{}`: 403 `Forbidden origin` (01:25:08 UTC).
+- POST with a JSON padding string of 20,000 characters: 413 `Request body too large` (01:25:31 UTC).
+
+Other Firebase services were not emulated. Origin filtering is not authentication; the raw-body size guard runs after framework parsing and is not comprehensive denial-of-service protection.
+
+## P6.7 — Pre-deployment public baseline
+
+The developer confirmed eight corresponding MCP checks and accessibility of the landing page and Agent Card (10/10) on the existing public deployment:
+
+- MCP: https://europe-west1-cpi-recovery-verifier.cloudfunctions.net/mcp
+- Hosting: https://cpi-recovery-verifier.web.app/
+- Agent Card: https://cpi-recovery-verifier.web.app/.well-known/agent-card.json
+
+The exact deployed source revision was not established. These results do not verify deployment of the consolidated baseline. Public acceptance must be repeated after P7 deployment.
+
+## P6.8 — Agent Registry, Agent Card and Transaction Signer
+
+Agent 1699, token address `JyP9WxqBAcnCGY2zmTP5y`, owner `45JCz4iE6SbBvXkpm8cZvCDcedeN3tg4o9LbqFrCu7MeVBRsyM`. Testnet CIS-8004 contract `12802,0`, CIS-8 contract `12801,0`.
+
+Local and downloaded Agent Card were byte-identical. SHA-256: `91fabde791095610e7d45fabe4824693c63aeecc3a2e65c947724123380d4f82`. Badge endpoint https://agent-registry-mcp.concordium.com/v1/check-badge/JyP9WxqBAcnCGY2zmTP5y returned HTTP card status 200, Active, matching owner, URI and hash, all 14 boolean checks true, `badge_embedding: extension`, `badge_valid: true`, `issues: []`, before and after the administrative transactions.
+
+Signer served locally with `npx vite --host 127.0.0.1 --port 5174 --strictPort`, path `/tools/concordium-mcp-signer/`. Wallet connection succeeded after correcting the extension allowlist. Both 43-byte and 112-byte previews reported `serialization_verified: true`. The 112-byte preview used `ByteArray` schema `HnAAAAA=`; the 43-byte preview used `HisAAAA=`. The developer confirmed that editing the input after confirmation clears the preview, resets the checkbox and disables Sign & Send. No transaction was submitted during that invalidation test.
+
+### Administrative transactions
+
+Both are Testnet `CIS-8004.setAgentURI` updates for token `a306000000000000` (1699), from the registered owner. Both finalized with `success: true`, and the developer supplied CCDExplorer decoded inputs and `CIS-8004.uri_updated` event excerpts.
+
+| Field | TX-A | TX-B |
+|---|---|---|
+| Purpose | Accidental submission of earlier builder output | Deliberate full-path test |
+| URI input | `None` | `Some(Agent Card URL)` |
+| Hash input | `Some(original hash)` | `Some(original hash)` |
+| Prepared parameter length | 43 bytes | 112 bytes |
+| Block height | 51688165 | 51688925 |
+| UTC | 2026-12-05T01:51:09.341Z | 2026-12-05T02:16:29.341Z |
+| Event URI | Present (abbreviated by explorer) | Present (abbreviated by explorer) |
+| Event metadata | Original hash | Original hash |
+| Post-transaction badge | Valid | Valid |
+
+TX-A: `1b9f345cb080aacb2d93b473f84563359e76b6796f7f65bf0c1efe5e80cd9129` ([explorer](https://ccdexplorer.io/testnet/transaction/1b9f345cb080aacb2d93b473f84563359e76b6796f7f65bf0c1efe5e80cd9129)). Block hash `d79150263c8d31af6c201d970fd915e37bb838ac29b0adba222b6a54f2c00ca7`.
+
+TX-B: `3c8a7291ad3f64f6eaaa14fbfade3978043b5a61052d146f6a2d46e9a922a843` ([explorer](https://ccdexplorer.io/testnet/transaction/3c8a7291ad3f64f6eaaa14fbfade3978043b5a61052d146f6a2d46e9a922a843)). Block hash `48a4c29062ec1ee4c6fe4e6e2ec262ab67ea4c343e10ee02d9bba56f93535b21`.
+
+Prepared binary fixtures:
+
+```text
+TX-A: 08a306000000000000000191fabde791095610e7d45fabe4824693c63aeecc3a2e65c947724123380d4f82
+TX-B: 08a306000000000000014100000068747470733a2f2f6370692d7265636f766572792d76657269666965722e7765622e6170702f2e77656c6c2d6b6e6f776e2f6167656e742d636172642e6a736f6e0191fabde791095610e7d45fabe4824693c63aeecc3a2e65c947724123380d4f82
+```
+
+TX-B builder input: `network: testnet`, `token_id: 1699`, `agent_uri: https://cpi-recovery-verifier.web.app/.well-known/agent-card.json`, `metadata_hash_hex` as above, `sender` as above. The recovered historical builder output and signer preview matched; a fresh builder invocation was recommended but its output was not separately supplied. Do not claim current builder-version verification. The live diagnostic `npm run test:transaction -- <hash>` confirms finalization and execution, not raw contract parameters; explorer excerpts provide decoded input/event evidence, not independent raw-event decoding.
+
+## Open observations and security boundaries
+
+- OBS-01 — Blind signing: the developer observed hexadecimal signing data rather than a sufficiently interpretable transaction preview in the Browser Wallet. CPI preview and serialization checks do not prove semantic agreement between untrusted `parameter_json` and binary input, nor protect against all tampering between preview and approval.
+- OBS-02 — Wallet account/origin handling: a reconnect returned an authorized account different from the selected wallet account; the developer observed the first account in the allowlist. Two `127.0.0.1` allowlist entries were visually indistinguishable by port; granting permission in the second enabled signer connection. Internal selection and origin-keying algorithms were not verified. Local disconnect does not revoke wallet permissions. Account/network preflight and event invalidation do not eliminate every approval-time race.
+- OBS-03 — Possible CIS-8004 specification discrepancy: TX-A supplied `agent_uri: None`, yet the decoded event retained an URI and subsequent badge verification returned the original URI. The conversation identified a possible conflict with the draft [CIS-8004 specification](https://proposals.concordium.com/CIS/cis-8004.html), which was reported to describe absent values as clearing previous values. The exact specification revision, deployed module source and raw event decoding remain unverified in this report. This is an observation, not a confirmed contract defect. TX-B explicitly supplied both fields and preserved the valid state; it does not resolve the semantics of `None`.
+- The verifier uses caller-supplied notice time and does not authenticate Proton notifications or consume challenges. Timestamp parsing retains JavaScript calendar normalization behavior; full SDK account validation and alias policy remain outside this phase. Public MCP access is not authenticated by Origin filtering. No comprehensive penetration, load, or browser compatibility testing is claimed.
+
+## P6 acceptance and P7 gate
+
+P6.1–P6.8: PASS within the reported scope. P6.9: this documentation is pending developer review and commit. No functional change is proposed. P7 must review the final source, consolidate branches, deploy Functions and Hosting separately with authorization, repeat public MCP positive/negative/error and HTTP guard checks, verify the published Agent Card byte-for-byte and check the registry badge. Record the deployed revision and actual post-deployment results before claiming release acceptance.

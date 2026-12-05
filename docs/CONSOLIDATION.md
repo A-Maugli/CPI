@@ -111,3 +111,9 @@ The developer reported 48/48 automated tests passing after the final Utility tex
 Documentation-only changes based on the exact P4 archive. Preserve historical test records, distinguish developer-reported tests from editing-environment checks, update the local workflow and record the original IDP research separately. No protocol, runtime, dependency, hosting, Agent Card or deployment configuration changes are intended.
 
 P6: repeat local integration as needed, prepare Firebase modules, test the emulator over Streamable HTTP, check the existing public endpoint and badge, and record which revision each result covers. P7: authorized merge/deployment and post-deployment acceptance. Do not treat an earlier public endpoint result as verification of the consolidated revision.
+
+## P6 — Integration testing
+
+Tested baseline: `28_CPI.zip`, commit `bf27cb818db0117ca3f3d985b580a79c41ed62a0`. The developer reported 48/48 automated tests passing and successful local web, HTTP API, STDIO MCP, Firebase preparation and emulator integration checks. Existing public deployment checks establish a pre-deployment baseline only. Agent Card integrity, badge verification and administrative signer tests passed, including two finalized Testnet updates and prepared-input invalidation. External wallet and possible CIS-8004 semantics observations remain open.
+
+See [Integration test report](INTEGRATION_TEST_REPORT.md) for detailed evidence, limitations and the P7 acceptance gate. P6.9 is documentation-only and awaits developer review and commit. No deployment or merge is claimed.
