@@ -150,3 +150,25 @@ TX-B builder input: `network: testnet`, `token_id: 1699`, `agent_uri: https://cp
 ## P6 acceptance and P7 gate
 
 P6.1–P6.8: PASS within the reported scope. P6.9: this documentation is pending developer review and commit. No functional change is proposed. P7 must review the final source, consolidate branches, deploy Functions and Hosting separately with authorization, repeat public MCP positive/negative/error and HTTP guard checks, verify the published Agent Card byte-for-byte and check the registry badge. Record the deployed revision and actual post-deployment results before claiming release acceptance.
+
+## P7 — Release deployment and acceptance (2026-12-05)
+
+Deployed source revision: `d2599a88c70f0a6568bdc83866d0c1ea12a24e2b` (P6.9 documentation included). The following results are based on developer terminal output and manual test confirmations, not independent cloud attestation.
+
+| Stage | Result and evidence |
+|---|---|
+| P7.1 Source review | No new release blocker reported; targeted review, not an independent security audit. |
+| P7.2 Git consolidation | Fast-forward `main` from `0e887c4` to `d2599a8`; 18 commits; push successful. Local and remote main and consolidation matched. 48/48 tests passed on main, including 112-byte serialization; zero failures or skips. |
+| P7.3 Functions | Explicit project `cpi-recovery-verifier`; Node.js 24.22.3, npm 12.2.1, Firebase CLI 15.37.0. Clean install and audit reported zero vulnerabilities, with the same P6.5 warnings. Eight generated modules matched their sources. Cloud update succeeded: `mcp`, second generation, HTTPS, europe-west1, 256 MiB, nodejs24. |
+| P7.4 Hosting | Five files uploaded; version finalized and released. Landing page displayed in browser. Published Agent Card matched local bytes and registered hash. |
+| P7.5 Public MCP | All eight Inspector checks passed on the newly deployed public endpoint: discovery, positive (12/12 checks), wrong challenge, later notice, both errors, invalid challenge, missing timezone, identical transaction IDs. Reused P6 evidence and simulated notice. |
+| P7.6 HTTP guards | 403 `Forbidden origin` at 02:59:30 UTC; 413 `Request body too large` at 02:59:44 UTC, using the P6.6 request fixtures. |
+| P7.7 Registry | Automated Bash/Node assertions passed: local hash, downloaded card byte equality, token 1699, Testnet, owner, Active status, URI, metadata hash, all 14 boolean checks, extension embedding, valid badge and empty issues. |
+
+Deployment commands: `firebase deploy --only functions --project cpi-recovery-verifier` and `firebase deploy --only hosting --project cpi-recovery-verifier`. The CLI reported Cloud Run URL `https://mcp-w7bxle2rba-ew.a.run.app`; the existing public MCP URL in P6.7 remains the documented and tested interface. No new blockchain transaction was required in P7. The Agent Card SHA-256 remains `91fabde791095610e7d45fabe4824693c63aeecc3a2e65c947724123380d4f82`.
+
+### Acceptance scope and remaining work
+
+P7.1–P7.7 passed within the reported scope. Functional release acceptance is supported by the recorded results. P7.8 documentation commit and proposed annotated `v1.0.0` tag remain pending at the time of writing. The proposed tag targets the deployed revision, not this subsequent documentation change. No redeployment is needed for this documentation-only update.
+
+The P6 open observations and security boundaries remain applicable. Public hosting is a deployment of the Testnet demonstration, not proof of production-grade identity recovery. The tests do not establish authentic Proton notification handling, challenge consumption, natural-person identity, comprehensive DoS resistance, or semantic safety of arbitrary wallet transactions. Registry results rely on the registry verification service. Future work proposed for P8: automate repeatable API, MCP, HTTP guard, Agent Card and badge checks with explicit failure exit codes and no deployment or signing side effects. P8 is not a release prerequisite or an implemented feature.

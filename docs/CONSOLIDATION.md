@@ -117,3 +117,13 @@ P6: repeat local integration as needed, prepare Firebase modules, test the emula
 Tested baseline: `28_CPI.zip`, commit `bf27cb818db0117ca3f3d985b580a79c41ed62a0`. The developer reported 48/48 automated tests passing and successful local web, HTTP API, STDIO MCP, Firebase preparation and emulator integration checks. Existing public deployment checks establish a pre-deployment baseline only. Agent Card integrity, badge verification and administrative signer tests passed, including two finalized Testnet updates and prepared-input invalidation. External wallet and possible CIS-8004 semantics observations remain open.
 
 See [Integration test report](INTEGRATION_TEST_REPORT.md) for detailed evidence, limitations and the P7 acceptance gate. P6.9 is documentation-only and awaits developer review and commit. No deployment or merge is claimed.
+
+### P6 follow-up
+
+P6.9 was committed and pushed as `d2599a88c70f0a6568bdc83866d0c1ea12a24e2b`; the developer reported 48/48 tests passing and a clean working tree. This revision is the base of `30_CPI.zip` and the P7 deployment.
+
+## P7 — Release consolidation and deployment
+
+On December 5, 2026, the developer reported successful fast-forward integration into `main`, 48/48 regression tests, synchronization with GitHub, separate Firebase Functions and Hosting deployments, eight public MCP checks, two public HTTP guard checks, and automated Agent Card and registry verification (14/14 boolean registry checks). See [Integration test report](INTEGRATION_TEST_REPORT.md) for the deployed revision, evidence and limitations. The existing branches were retained. No Agent Card or protocol change was required.
+
+P7.1–P7.7 are accepted within the recorded scope. P7.8 records these results; documentation commit and proposed release tag publication remain pending. The proposed tag `v1.0.0` identifies the deployed revision `d2599a88c70f0a6568bdc83866d0c1ea12a24e2b`. This documentation update does not require redeployment. P8 test automation is proposed separately and has not been implemented.
