@@ -55,3 +55,7 @@ Never export wallet keys to the MCP builder or paste arbitrary unreviewed parame
 - https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/agent-card.html
 - https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html
 - https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/mcp-service.html
+
+## Consolidation boundary
+
+P1–P5 preserve the registered Agent Card bytes. Historical badge verification is not a new live check of the consolidated service. Recheck hosted bytes, on-chain hash and badge in P6/P7; no metadata update is intended unless a genuine discrepancy or authorized card change requires one.

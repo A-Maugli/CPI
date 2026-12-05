@@ -21,7 +21,6 @@
 
 ## Known limitations
 
-- Stolen/shared/compromised signing keys defeat the claimed human continuity.
 - If Alice alone retains uncompromised signing authority, matching account transactions give strong continuity evidence. A stolen, shared or reassigned signing authority invalidates that inference.
 - Bob's archived TX1/email may be lost, altered or maliciously substituted without independent authentication.
 - The verifier is stateless: replaying the same verification inputs can yield the same result. Bob must generate and send a fresh challenge for each Proton request, retain his sent message, and make only one recovery decision per challenge.
@@ -42,3 +41,11 @@ The local administrative signer preserves the binary parameter bytes using a Byt
 - https://docs.concordium.com/en/mainnet/learn/transactions/index.html
 - https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/mcp-service.html
 - https://proton.me/support/contact-data-recovery
+
+## P4 observed wallet behavior and residual risks
+
+The developer observed that local disconnect followed by reconnect could return an already authorized account different from the account selected in the extension UI, including after changing site permissions. This is an observed limitation, not proof of the extension's internal selection algorithm. CPI displays the account reported by the provider and checks it against the returned authorized accounts. A user must verify that address before signing. Provider events and preflight checks cannot guarantee detection of every UI-only account switch.
+
+Blind signing remains a risk: a hexadecimal approval display is not a human-readable semantic confirmation of the intended operation. Post-submission evidence checks can detect a mismatch in the checked fields but cannot undo an unintended transaction or recover fees. The preflight checks are not atomic with wallet approval. Do not treat either the demo or the administrative signer as a trusted transaction display.
+
+The notice parser checks a timezone-bearing timestamp format and uses JavaScript `Date.parse`; it does not independently enforce strict calendar validity or authenticate the timestamp. Challenge syntax validation does not establish entropy or single-use. These limitations are unchanged by P5.

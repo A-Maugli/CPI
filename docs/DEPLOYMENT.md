@@ -8,7 +8,7 @@ This guide describes the Testnet prototype configuration in the repository as of
 - Node.js 24 second-generation HTTPS function: `mcp` in `europe-west1`.
 - Public endpoint: `https://europe-west1-cpi-recovery-verifier.cloudfunctions.net/mcp`.
 - Hosting directory: `public/`; Agent Card: `.well-known/agent-card.json`.
-- The default Hosting welcome page is currently a placeholder, not the browser demo.
+- Hosting serves the public CPI project landing page, not the root Vite wallet demonstration. The consolidated build has not yet been accepted in the emulator or deployed; the commands below are instructions for P6/P7, not a record of execution.
 
 ## Prepare and test locally
 

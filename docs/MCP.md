@@ -71,3 +71,18 @@ List tools, select `verify_recovery_evidence`, and use the same example argument
 The service is anonymous and read-only; it has no dedicated application-level rate limiter. See [deployment guide](DEPLOYMENT.md) for operational controls.
 
 CPI is registered as Testnet Agent #1699. [Public Agent Card](https://cpi-recovery-verifier.web.app/.well-known/agent-card.json) · [Independent badge verification](https://agent-registry-mcp.concordium.com/v1/check-badge/JyP9WxqBAcnCGY2zmTP5y). No A2A server is implemented.
+
+## Consolidated local acceptance example (P4)
+
+The developer reported successful local web and STDIO checks with the P4 Testnet workflow. The following notification time is simulated; no real Proton recovery is claimed.
+
+```json
+{
+  "registration_tx_id": "653f1c4aa86e9dbf837963d1cc00b1ef68e186655bfdd03b529547df49f3628f",
+  "recovery_tx_id": "e3f495da329e90f072049cc774e18d0ff8b985f36f724fde429af269d2ae41b5",
+  "challenge": "24d5ee7965cd24087978c94ff31b4913c4a6122b3540a922b8246edd9d3a48e7",
+  "recovery_notification_time": "2026-12-04T23:22:00.605Z"
+}
+```
+
+For reproducible negative checks, change the last challenge character to `8` (expected `recovery_payload` failure), or set the notification time to `2026-12-04T23:23:00.605Z` (expected `recovery_after_notification` failure). These specific mutations are suggested test inputs, not separately recorded executions. Repeat against the consolidated emulator and public deployment during P6/P7.

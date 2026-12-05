@@ -101,3 +101,13 @@ Browser Wallet API references: https://www.npmjs.com/package/@concordium/browser
 ### Verification in the editing environment
 
 Node.js v22.16.0: 47 SDK-independent tests passed (including all 12 new wallet-session tests). Full `npm test` produced 47 passes and one load failure because the Concordium Web SDK is unavailable. JavaScript syntax and HTML target IDs were checked; the Agent Card hash remains unchanged. No real wallet, browser/Vite, live Testnet or deployment test was performed here. The expected result on the developer's Node.js 24 installation is 48/48.
+
+### P4 follow-up — December 5, 2026
+
+The developer reported 48/48 automated tests passing after the final Utility text change and all nine manual checks passing: both transaction buttons disabled after disconnect; wallet-free lookup; no cross-section writes from challenge generation or transaction IDs; positive and negative (challenge and notice time) wallet-free Bob verification; positive and negative STDIO MCP checks; and correct warning display. Real Testnet TX1 `653f1c4aa86e9dbf837963d1cc00b1ef68e186655bfdd03b529547df49f3628f` finalized at `2026-12-04T23:21:51.341Z`; TX2 `e3f495da329e90f072049cc774e18d0ff8b985f36f724fde429af269d2ae41b5` finalized at `2026-12-04T23:22:49.341Z`. Both submission checks matched sender, type and payload. The notice time was simulated (`2026-12-04T23:22:00.605Z`). Reconnection to a different authorized account than the wallet UI selection was observed; exhaustive active account-switch behavior is not established. The final archive `26_CPI.zip` identifies commit `daef6c6cd6b235b8fdb19e81021b9b5c39e4834d`.
+
+## P5 — Documentation consolidation
+
+Documentation-only changes based on the exact P4 archive. Preserve historical test records, distinguish developer-reported tests from editing-environment checks, update the local workflow and record the original IDP research separately. No protocol, runtime, dependency, hosting, Agent Card or deployment configuration changes are intended.
+
+P6: repeat local integration as needed, prepare Firebase modules, test the emulator over Streamable HTTP, check the existing public endpoint and badge, and record which revision each result covers. P7: authorized merge/deployment and post-deployment acceptance. Do not treat an earlier public endpoint result as verification of the consolidated revision.

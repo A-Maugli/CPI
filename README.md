@@ -22,7 +22,7 @@ The verification engine is publicly accessible through MCP and has its own indep
 
 CPI is an operational, publicly accessible proof-of-concept recovery evidence verification service, registered in the Concordium Agent Registry.
 
-As of December 3, 2026:
+Recorded implementation and deployment milestones (December 3–5, 2026):
 
 - CPI v1 recovery protocol implemented.
 - Browser-based enrollment and recovery demonstration operational.
@@ -33,8 +33,9 @@ As of December 3, 2026:
 - Native Concordium agent identity registered.
 - Independent Concordium badge verification successful.
 - Reusable MCP Transaction Signer implemented and tested.
-- All 15 automated regression tests passing.
-- Zero known dependency vulnerabilities reported by npm audit in both application and cloud deployment packages.
+- All 48 automated regression tests passed on the developer’s Node.js 24 installation after P4; local web and STDIO MCP acceptance checks also passed.
+- The previously deployed public MCP service and badge were verified before consolidation; the consolidated cloud build has not yet been accepted or deployed.
+- Historical December 3 npm audits reported zero known dependency vulnerabilities in both packages; this is not a current audit result.
 
 All blockchain operations currently use Concordium Testnet.
 
@@ -258,10 +259,10 @@ cd CPI
 npm ci
 ```
 
-During development, the Firebase implementation is maintained on the `firebase-mcp` branch.
+During consolidation, use the `consolidation` branch for the current prototype. The earlier Firebase implementation is retained on `firebase-mcp`.
 
 ```bash
-git switch firebase-mcp
+git switch consolidation
 npm ci
 ```
 
@@ -285,7 +286,7 @@ The web application allows developers to demonstrate the complete CPI enrollment
 
 The local demo has five independent sections: Utility (connect, disconnect locally, inspect a transaction), Alice's registration TX1, Bob's challenge, Alice's recovery TX2, and Bob's evidence verification. Copy values manually between sections, as Alice and Bob would exchange them in separate environments. Only creating TX1/TX2 costs Testnet CCD. Public transaction lookup, challenge generation and Bob’s verification require no wallet. The Utility section also retains the optional check of an existing TX1 against the connected account.
 
-Connect once for both Alice transactions. Check the displayed account before signing. The demo checks the Testnet genesis hash and the connected account before each signing request; wallet account/network events invalidate the local connection. Disconnect locally does not revoke the extension's site permissions. Manage those permissions in the wallet if reconnecting selects an unintended account. A signing request already handed to the wallet cannot be cancelled by clearing local state.
+Connect once for both Alice transactions. Check the displayed account before signing. The demo checks the Testnet genesis hash and the connected account before each signing request; wallet account/network events invalidate the local connection. Disconnect locally does not revoke the extension's site permissions. The connected account may differ from the account selected in the wallet UI, as observed in P4. Manage site permissions in the wallet if reconnecting selects an unintended account; do not sign until the displayed address is correct. A signing request already handed to the wallet cannot be cancelled by clearing local state.
 
 ### Run the local MCP server
 
@@ -649,6 +650,7 @@ The test suite includes:
 - Dynamic ByteArray serialization verification.
 - Local HTTP API regression tests using injected blockchain operations.
 - Fixed-byte protocol fixtures independent of the payload encoder.
+- Shared wallet-session guards using a simulated provider.
 
 Baseline recorded results (before consolidation), December 3, 2026:
 
@@ -661,9 +663,9 @@ Baseline recorded results (before consolidation), December 3, 2026:
 
 The automated tests do not require blockchain transactions or incur transaction fees.
 
-P1 added 12 tests (two fixed-byte protocol checks and ten local HTTP API checks); all 27 tests passed on the development machine on December 4, 2026. P2 adds nine regression tests for shared evidence predicates, validation rules and error classification, bringing the expected total to 36. See [Consolidation](docs/CONSOLIDATION.md) for recorded results and outstanding checks.
+P1 added 12 tests (two fixed-byte protocol checks and ten local HTTP API checks); all 27 tests passed on the development machine on December 4, 2026. P2 added nine regression tests, bringing the total to 36; P3 retained that total. P4 added twelve wallet-session tests, bringing the total to 48. The developer reported 48/48 passing after the final Utility text change, plus all nine manual acceptance checks. The Proton notification timestamps in the Testnet demonstrations are simulated, not evidence of a real Proton recovery. See [Consolidation](docs/CONSOLIDATION.md) for recorded results and outstanding checks.
 
-Additional manual integration testing has covered:
+Historical manual integration testing (across earlier revisions and P4) has covered the following. Cloud and badge checks must be repeated for the consolidated release in P6/P7:
 
 - Concordium Browser Wallet.
 - Local STDIO MCP transport.
@@ -712,6 +714,8 @@ This does not constitute a comprehensive application security audit.
 
 ## 15. Documentation
 
+- [Original research vision and IDP limitations](docs/RESEARCH_VISION.md)
+- [Consolidation and recorded tests](docs/CONSOLIDATION.md)
 - [CPI functional specification](docs/SPECIFICATION.md)
 - [Architecture and flow](docs/ARCHITECTURE.md)
 - [Security and privacy](docs/SECURITY.md)
@@ -742,7 +746,7 @@ Future development may include:
 
 The broader CPI research objective also includes investigating recovery scenarios where access to the Concordium account itself has been lost.
 
-That objective is not implemented by CPI v1.
+That objective is not implemented by CPI v1. See [research vision and IDP limitations](docs/RESEARCH_VISION.md) for the December 3 technical feedback and unresolved recovery design questions.
 
 ## 17. Hackathon project
 

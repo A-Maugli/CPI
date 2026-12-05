@@ -2,7 +2,7 @@
 
 **Version:** 1.0 (implemented Testnet prototype; consolidation review)
 
-**Date:** 2026-12-04
+**Date:** 2026-12-05
 
 **Target:** Concordium Trusted Agents Hackathon, Testnet demo
 
@@ -10,7 +10,7 @@
 
 CPI (Concordium–Proton Integration) is a **trusted recovery verification** service. It allows a Proton contact-assisted data recovery contact, Bob, to compare an early enrollment blockchain transaction with a fresh recovery blockchain transaction. The core claim is **continuity of control of a Concordium account**, not an irrefutable claim of personal identity.
 
-The original CPI research goal was stronger: recovery even when both the Proton password and the Concordium 24-word wallet seed were lost. **CPI v1 does not meet that original goal**. It assumes Alice retains control of her Concordium account.
+The original CPI research goal was stronger: recovery even when both the Proton password and the Concordium 24-word wallet seed were lost. **CPI v1 does not meet that original goal**. It assumes Alice retains control of her Concordium account. See [original research vision](RESEARCH_VISION.md) for the distinct cross-identity recovery problem.
 
 ## 2. Actors and systems
 

@@ -4,7 +4,7 @@
 
 ## MVP acceptance criteria
 
-Recorded status as of December 4, 2026; unchecked items require evidence or remain open. The deadline above is from the existing project brief, not independently reverified in this review.
+Recorded status as of December 5, 2026; unchecked items require evidence or remain open. The deadline above is from the existing project brief, not independently reverified in this review.
 
 - [x] Public repository with specification, setup, license, security notes
 - [x] Two real Concordium Testnet `RegisterData` transactions from the same account
@@ -14,7 +14,7 @@ Recorded status as of December 4, 2026; unchecked items require evidence or rema
 - [x] Registration of CPI Verifier Agent in Concordium Testnet Agent Registry
 - [x] Published Agent Card, valid badge, verified via MCP
 - [x] Deterministic evidence report plus clear warning about key compromise and lack of identity guarantee
-- [ ] Demo showing legitimate recovery and rejected fraudulent recovery
+- [x] Local demonstration of matching and nonmatching recovery evidence using simulated notification times (P4); not a real Proton recovery or proof of fraud detection in general.
 - [x] Public CCDExplorer links for Testnet TXs and agent registration
 - [ ] Demo video <= 3 minutes
 - [ ] Mainnet production path with privacy and operational safeguards
@@ -50,3 +50,5 @@ Recorded status as of December 4, 2026; unchecked items require evidence or rema
 - A working **Testnet** project that meaningfully uses at least one Concordium component.
 - Public repository, project description, video up to 3 minutes, CCDExplorer link and Mainnet roadmap.
 - The judging brief emphasizes depth of Concordium integration and credible production potential.
+
+The consolidated Firebase emulator and public deployment acceptance checks remain open. The 48/48 local automated result and nine manual checks are recorded in [CONSOLIDATION.md](CONSOLIDATION.md). The original cross-seed identity research is described in [RESEARCH_VISION.md](RESEARCH_VISION.md).
