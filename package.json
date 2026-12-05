@@ -1,6 +1,6 @@
 {
   "name": "cpi",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "**Trusted Recovery Verification Agent** \u00b7 Concordium Trusted Agents Hackathon 2026",
   "directories": {
     "doc": "docs"

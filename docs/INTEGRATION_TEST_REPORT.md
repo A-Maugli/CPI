@@ -209,4 +209,133 @@ Developer-reported results:
 - Firebase module loading: successful; both `demoTransactions` and `mcp` exported.
 - Firebase Emulator regression: all seven manual acceptance checks passed, including positive and negative MCP verification and verification without a connected wallet.
 
-Public deployment and public acceptance remain pending.
+Public deployment and acceptance were pending at this historical checkpoint; see P8 below.
+
+## P8 — Hosted-demo public acceptance (2026-12-05)
+
+Evidence source: developer terminal logs, manual checklist confirmations, Cloud Run request records and the supplied verification JSON. No independent live rerun is claimed. Tested application baseline: merge `7e79e83`; final Hosting link-only fix `99ac68f` (archive commit `99ac68fb1a46891e2181c93f3d51bed9b6222314`). Node 24.22.3, npm 12.2.1, Firebase CLI 15.37.0. Clean installs and 51/51 tests passed before deployment; both npm installs reported zero known vulnerabilities at that time. Hosting build succeeded; the same bundle filename was reported after the link fix (not a byte comparison).
+
+### Deployment and endpoint checks
+
+- `demoTransactions` created, then `mcp` updated, then Hosting deployed; all reported successful. Hosting redeployed after the two footer links were corrected.
+- Direct transaction GET: HTTP 200; malformed path `/api/transaction/invalid`: HTTP 404; foreign Origin: HTTP 403; POST `/api/recovery/verify`: HTTP 404. These are observed statuses, not hypothetical expectations.
+- Public MCP regression: six developer-confirmed checks passed (initialize without Origin, initialize with Hosting Origin, reject foreign Origin, Inspector connect/list tools, positive verification, wrong-challenge verification). Individual response bodies were not retained.
+
+### Revised manual acceptance checklist
+
+| # | Criterion | Result |
+|---|---|---|
+| 1 | Landing page loads | PASS |
+| 2 | Demo link works | PASS |
+| 3 | GitHub links point to main (after fix) | PASS |
+| 4 | Wallet connects | PASS |
+| 5 | Existing transaction lookup | PASS |
+| 6 | New TX1 signed/submitted | PASS |
+| 7 | TX1 finalized | PASS |
+| 8 | Fresh 32-byte challenge generated | PASS |
+| 9 | New TX2 signed/submitted | PASS |
+| 10 | TX2 finalized | PASS |
+| 11 | Bob positive verification (12/12 checks) | PASS |
+| 12 | Wrong challenge rejected | PASS |
+| 13 | Notice before TX1 rejected | PASS |
+| 14 | Notice after TX2 rejected | PASS |
+| 15 | Swapped TX IDs rejected | PASS |
+| 16 | Invalid TX ID rejected | PASS |
+| 17 | Verification without connected wallet | PASS |
+| 18 | Public transaction backend receipt (Cloud Run log) | PASS |
+| 19 | Public MCP backend receipt (Cloud Run log) | PASS |
+| 20 | Functional independence from local API/Vite/emulator (all stopped) | PASS |
+
+20/20 revised criteria passed. Items 1–17 are developer-confirmed functional checks; individual negative outputs were not retained. Items 18–20 replace the original DevTools network checks because Chrome reported `NET::ERR_INTERNET_DISCONNECTED` with DevTools open, including after disabling Backpack. Root cause remains unknown. Backend logs and successful operation with all local servers stopped establish public service use and functional independence, not absence of every possible localhost request.
+
+### Sanitized Cloud Run request evidence
+
+| UTC | Service / revision | Method and backend path | Status | Latency |
+|---|---|---|---|---|
+| 17:43:29.029645 | mcp / mcp-00003-suy | POST /mcp | 200 | 0.006783430 s |
+| 18:05:08.494835 | demotransactions / demotransactions-00001-keh | GET /api/transaction/4d5dabfbbb782fc37acf45805284d28ae6a282686475a950fecddc81ac7726ae | 200 | 7.870609968 s |
+
+Both request records contain referer `https://cpi-recovery-verifier.web.app/demo/` and region `europe-west1`. The transaction request coincided with instance startup; exact cold-start contribution was not measured. HTTP 200 alone does not establish JSON-RPC method or verification success. Personal and infrastructure identifiers from raw logs are omitted.
+
+### Reproducible positive verification
+
+See [production-test-evidence.json](production-test-evidence.json) for the developer-supplied input and complete result. TX1 finalized at 17:37:18.604 UTC, caller-supplied notice time 17:38:00.604 UTC, TX2 finalized at 17:38:14.604 UTC. All twelve checks true; no failed checks. The notice time is not authenticated Proton evidence. The example challenge is public and must not be reused for a real recovery decision.
+
+### Remaining limitations
+
+Post-hosted-deployment Agent Card byte comparison and registry badge recheck are not recorded; the local card is unchanged from P7. These are outstanding checks before final release publication. The 20/20 checklist does not include them. No proof of natural-person identity, challenge consumption, authentic Proton recovery, comprehensive abuse resistance or Mainnet readiness is claimed. The previously proposed automated public acceptance suite remains unimplemented.
+
+cat >> docs/INTEGRATION_TEST_REPORT.md <<'EOF'
+
+## P9 - Final v1.1.0 Release Validation
+
+Date: 2026-12-05
+
+Release candidate baseline: commit `99ac68f`, with
+documentation and package version metadata updates.
+
+### Automated regression and build validation
+
+- Root dependency installation: PASS (79 packages).
+- Functions dependency installation: PASS (234 packages).
+- npm audit: zero reported vulnerabilities in both packages.
+- Automated regression tests: 51/51 PASS.
+- Failed, skipped and cancelled tests: 0.
+- Test duration: 1654.421 ms.
+- Vite 8.4.0 production build: PASS (294 modules, 377 ms).
+- Generated JavaScript bundle: `index-Z9n90THY.js`.
+- Bundle size: 43.43 kB (14.11 kB gzip).
+- Firebase source preparation: 9/9 modules copied.
+- Firebase Function module loading: PASS.
+- Expected exports: `demoTransactions`, `mcp`.
+
+Previously observed dependency deprecation and blocked
+postinstall script warnings remain unchanged.
+No dependency upgrades or additional script permissions
+were introduced for this release.
+
+The matching bundle filename and reported size are
+consistent with unchanged application code, but do not
+constitute a byte-for-byte bundle comparison.
+
+### Public Agent Card integrity
+
+- Public Agent Card retrieval: PASS.
+- Local and hosted SHA-256 comparison: PASS.
+- Direct byte-for-byte comparison using cmp: PASS.
+- SHA-256:
+  `91fabde791095610e7d45fabe4824693c63aeecc3a2e65c947724123380d4f82`
+
+### Concordium Agent Registry verification
+
+- Network: testnet.
+- Token ID: 1699.
+- Token address: `JyP9WxqBAcnCGY2zmTP5y`.
+- On-chain status: Active.
+- Agent Card HTTP status: 200.
+- Boolean verification checks: 14/14 PASS.
+- Badge embedding: extension.
+- Badge valid: true.
+- Reported issues: 0.
+- On-chain metadata hash matches the public and local
+  Agent Card SHA-256.
+
+No Agent Card modification or registry update is required.
+
+### Release acceptance conclusion
+
+The v1.1.0 release candidate passed the final regression
+and registry integrity checks.
+
+The previously recorded P8 production acceptance result
+remains 20/20 under the revised acceptance criteria.
+
+The application source code and dependency versions
+remain unchanged from the tested hosted demo baseline.
+No additional Firebase deployment was performed for
+the documentation and package metadata updates.
+
+These results do not constitute a comprehensive security
+audit or proof of natural-person identity. All documented
+CPI v1 protocol limitations remain applicable.
+EOF

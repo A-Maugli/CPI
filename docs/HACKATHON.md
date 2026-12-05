@@ -51,4 +51,4 @@ Recorded status as of December 5, 2026; unchecked items require evidence or rema
 - Public repository, project description, video up to 3 minutes, CCDExplorer link and Mainnet roadmap.
 - The judging brief emphasizes depth of Concordium integration and credible production potential.
 
-P7 public acceptance passed. The subsequent hosted-demo candidate passed 51/51 developer automated tests and emulator acceptance; public deployment and smoke tests of that candidate remain open. See [Integration test report](INTEGRATION_TEST_REPORT.md). The original cross-seed identity research is described in [RESEARCH_VISION.md](RESEARCH_VISION.md).
+P7 public acceptance passed. The hosted demo passed 51/51 developer automated tests, emulator acceptance and 20/20 revised public acceptance criteria. [Try the public demo](https://cpi-recovery-verifier.web.app/demo/). See [Integration test report](INTEGRATION_TEST_REPORT.md). The original cross-seed identity research is described in [RESEARCH_VISION.md](RESEARCH_VISION.md).

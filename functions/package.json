@@ -1,6 +1,6 @@
 {
   "name": "cpi-firebase",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "CPI Recovery Verification MCP Agent",
   "private": true,
   "type": "module",

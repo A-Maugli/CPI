@@ -1,0 +1,35 @@
+{
+  "input": {
+    "registration_tx_id": "4d5dabfbbb782fc37acf45805284d28ae6a282686475a950fecddc81ac7726ae",
+    "recovery_tx_id": "b5e39b31665e084f0c64645c60fa55032e1579d5316c5969881429ccf4d73974",
+    "challenge": "c5583b18cee9bff6207998a6b14a395bc62f58aabb36310db849f89fc9046669",
+    "recovery_notification_time": "2026-12-05T17:38:00.604Z"
+  },
+  "result": {
+    "verified": true,
+    "network": "testnet",
+    "registration_tx_id": "4d5dabfbbb782fc37acf45805284d28ae6a282686475a950fecddc81ac7726ae",
+    "recovery_tx_id": "b5e39b31665e084f0c64645c60fa55032e1579d5316c5969881429ccf4d73974",
+    "registered_account": "4rjwyvh1DB2vVJgKogi6BQNUDTFHEfohhA1d8dNex2StgBgYSe",
+    "recovery_account": "4rjwyvh1DB2vVJgKogi6BQNUDTFHEfohhA1d8dNex2StgBgYSe",
+    "registration_timestamp": "2026-12-05T17:37:18.604Z",
+    "recovery_timestamp": "2026-12-05T17:38:14.604Z",
+    "recovery_notification_time": "2026-12-05T17:38:00.604Z",
+    "checks": {
+      "registration_finalized": true,
+      "recovery_finalized": true,
+      "registration_success": true,
+      "recovery_success": true,
+      "registration_type": true,
+      "recovery_type": true,
+      "registration_payload": true,
+      "recovery_payload": true,
+      "same_sender": true,
+      "registration_before_notification": true,
+      "registration_before_recovery": true,
+      "recovery_after_notification": true
+    },
+    "failed_checks": [],
+    "explanation": "Evidence of Concordium account-control continuity only; Bob decides in Proton. Not a proof of unused challenge or natural-person identity."
+  }
+}

@@ -131,3 +131,7 @@ P7.1–P7.7 are accepted within the recorded scope. P7.8 records these results; 
 ## Hosted-demo consolidation — December 5, 2026
 
 The developer-tested `34_CPI.zip` is the candidate baseline. The documentation-only consolidation preserves all runtime source, dependency locks and Agent Card bytes. The missing non-secret `.env.example` template was restored from `32_CPI.zip` because the archive exclusion pattern omitted it. Generated Firebase sources are retained for comparison but remain ignored in Git. See [Integration test report](INTEGRATION_TEST_REPORT.md) for the emulator results and remaining public deployment gate.
+
+## v1.1.0 release preparation — December 5, 2026
+
+The historical pending states above are superseded by the hosted-demo deployment and P8 manual acceptance record. The original `v1.0.0` tag exists at `d2599a8`. The hosted-demo feature commit `be9c166` was merged at `7e79e83`; the final landing-page link fix is `99ac68f`. The clean main archive `36_CPI.zip` identifies that exact commit. The release preparation changes documentation, reproducible evidence and package version metadata only; runtime source, dependency resolutions, MCP contract and Agent Card bytes are preserved. Tag creation and publication remain developer actions. The earlier proposed automated P8 suite is still future work; P8 here denotes the manual hosted-demo acceptance exercise.

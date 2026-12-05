@@ -5,10 +5,10 @@ This guide describes the Testnet prototype configuration in the repository as of
 ## Components
 
 - Firebase project: `cpi-recovery-verifier` (`.firebaserc`).
-- Node.js 24 second-generation HTTPS functions: `mcp` and candidate `demoTransactions` in `europe-west1`.
+- Node.js 24 second-generation HTTPS functions: `mcp` and `demoTransactions` in `europe-west1`.
 - Public endpoint: `https://europe-west1-cpi-recovery-verifier.cloudfunctions.net/mcp`.
 - Hosting directory: `public/`; Agent Card: `.well-known/agent-card.json`.
-- Hosting serves the landing page and the generated Vite demonstration at `/demo/`. The P7 release is already deployed. The subsequent hosted-demo candidate passed emulator acceptance on December 5 but is not yet publicly deployed.
+- Hosting serves the landing page and the generated Vite demonstration at `/demo/`. Both the P7 service and the hosted demo were publicly deployed on December 5, 2026.
 
 ## Prepare and test locally
 
@@ -57,7 +57,7 @@ The committed Agent Card hash is `91fabde791095610e7d45fabe4824693c63aeecc3a2e65
 [Check badge](https://agent-registry-mcp.concordium.com/v1/check-badge/JyP9WxqBAcnCGY2zmTP5y) after deployment. A Hosting-only landing page change need not change Agent Card bytes. The local signer is not deployed by Firebase Hosting.
 
 
-## Hosted Alice–Bob demonstration (candidate)
+## Hosted Alice–Bob demonstration
 
 The local `npm run dev` / `npm run api` workflow remains available. The production Vite build uses `/mcp` for Bob's Streamable HTTP tool call, and `/api/transaction/**` for Alice's read-only transaction evidence. Hosting rewrites these paths to `mcp` and `demoTransactions` respectively. The latter does not expose REST recovery verification. Its finalization wait is shorter than the local API; retain the transaction ID if finalization is not confirmed.
 
@@ -77,4 +77,8 @@ firebase deploy --only functions --project cpi-recovery-verifier
 firebase deploy --only hosting --project cpi-recovery-verifier
 ```
 
-Repeat the acceptance checks at `https://cpi-recovery-verifier.web.app/demo/`. Both functions are publicly invokable; Origin checks are not authentication or abuse protection. Do not enter wallet secrets or Proton credentials. The Agent Card is unchanged. The new browser client supports JSON and finite SSE responses; the emulator exercised the actual MCP SDK transport successfully. Public transport acceptance remains pending.
+Repeat the acceptance checks at `https://cpi-recovery-verifier.web.app/demo/`. Both functions are publicly invokable; Origin checks are not authentication or abuse protection. Do not enter wallet secrets or Proton credentials. The Agent Card is unchanged. The new browser client supports JSON and finite SSE responses; the emulator exercised the actual MCP SDK transport successfully. Public MCP and transaction transport acceptance passed; see the P8 report. A fresh Agent Card byte comparison and badge recheck remain unrecorded.
+
+## Recorded hosted-demo deployment
+
+Functions were deployed separately (`firebase deploy --only functions:demoTransactions --project cpi-recovery-verifier`, then `firebase deploy --only functions:mcp --project cpi-recovery-verifier`), followed by Hosting. A landing-page link-only fix at `99ac68f` was followed by a Hosting-only redeployment. See [P8 acceptance](INTEGRATION_TEST_REPORT.md) for results. For future releases, use Cloud Run request logs if browser network inspection is unavailable; these establish backend receipt, not the absence of all localhost traffic. No redeployment is required solely to publish release documentation and package version metadata; deployed package metadata may therefore remain at 1.0.0.

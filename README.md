@@ -8,6 +8,8 @@ Concordium Trusted Agents Hackathon 2026
 
 [Verify Concordium badge](https://agent-registry-mcp.concordium.com/v1/check-badge/JyP9WxqBAcnCGY2zmTP5y) · [Agent Card](https://cpi-recovery-verifier.web.app/.well-known/agent-card.json) · [Agent Registry](https://testnet-agent-registry.concordium.com/dashboard)
 
+**Release: v1.1.0** · [Public Web Demo](https://cpi-recovery-verifier.web.app/demo/) · [Changelog](CHANGELOG.md)
+
 ## Overview of the idea in one minute
 
 Losing a cryptocurrency wallet's recovery credentials can mean permanently losing access to its assets. CPI investigates how Proton Mail and Proton Pass, Proton's recovery mechanisms and Concordium's identity ecosystem could help address this problem.
@@ -34,7 +36,7 @@ Recorded implementation and deployment milestones (December 3–5, 2026):
 - Independent Concordium badge verification successful.
 - Reusable MCP Transaction Signer implemented and tested.
 - The P7 release passed 48 automated tests and public MCP acceptance. The subsequent hosted-demo candidate passed 51 automated tests on the developer’s Node.js 24 installation, plus Firebase Hosting/Functions emulator and local regression checks.
-- The P7 public MCP service and badge were verified. The hosted-demo candidate has not yet been publicly deployed or accepted; see [deployment guide](docs/DEPLOYMENT.md).
+- The P7 public MCP service and badge were verified. The hosted demo was subsequently deployed and passed 20/20 revised production acceptance criteria on December 5, 2026; see [test report](docs/INTEGRATION_TEST_REPORT.md). Post-hosted-deployment Agent Card byte comparison and badge recheck are not recorded.
 - Historical December 3 npm audits reported zero known dependency vulnerabilities in both packages; this is not a current audit result.
 
 All blockchain operations currently use Concordium Testnet.
@@ -259,11 +261,11 @@ cd CPI
 npm ci
 ```
 
-The P7 release was merged into `main`. The hosted-demo candidate was initially tested outside Git and subsequently integrated into the `feature/hosted-demo` branch. All 51 automated tests and the Firebase Emulator regression checks passed after integration. Public deployment remains pending.
+The P7 release was merged into `main`. The hosted-demo candidate was initially tested outside Git and subsequently integrated into the `feature/hosted-demo` branch. All 51 automated tests and the Firebase Emulator regression checks passed after integration. The feature was merged into main and publicly deployed; see the P8 acceptance report.
 
 ### Run the web application
 
-The hosted build uses MCP for Bob and read-only HTTP endpoints for transaction lookup. For emulator and public deployment instructions, see [Deployment](docs/DEPLOYMENT.md). The planned public demo URL is `https://cpi-recovery-verifier.web.app/demo/`; availability of the candidate is not yet verified.
+The hosted build uses MCP for Bob and read-only HTTP endpoints for transaction lookup. For emulator and public deployment instructions, see [Deployment](docs/DEPLOYMENT.md). The public demo is available at [Firebase Hosting](https://cpi-recovery-verifier.web.app/demo/).
 
 Start the local verification API:
 
@@ -662,7 +664,7 @@ The automated tests do not require blockchain transactions or incur transaction 
 
 P1 added 12 tests (two fixed-byte protocol checks and ten local HTTP API checks); all 27 tests passed on the development machine on December 4, 2026. P2 added nine regression tests, bringing the total to 36; P3 retained that total. P4 added twelve wallet-session tests, bringing the total to 48. The developer reported 48/48 passing after the final Utility text change, plus all nine manual acceptance checks. The Proton notification timestamps in the Testnet demonstrations are simulated, not evidence of a real Proton recovery. See [Consolidation](docs/CONSOLIDATION.md) for recorded results and outstanding checks.
 
-Historical manual integration testing (across earlier revisions and P4) has covered the following. P7 public cloud and badge checks passed; repeat them after deploying the hosted-demo candidate:
+Historical manual integration testing (across earlier revisions and P4) has covered the following. P7 public cloud and badge checks passed. P8 hosted-demo acceptance is recorded separately:
 
 - Concordium Browser Wallet.
 - Local STDIO MCP transport.
