@@ -40,9 +40,11 @@ The **agent's own Concordium Registry badge** is a distinct, parallel trust chec
 ```mermaid
 flowchart TD
     UI[Root index.html] --> W[wallet_registration.mjs / wallet_recovery.mjs]
-    W --> BW[Browser Wallet: TX1 and TX2]
+    W --> D[demo_wallet.mjs: shared UI and submission checks]
+    D --> WS[wallet_session.mjs: local session and preflight]
+    WS --> BW[Browser Wallet: TX1 and TX2]
     BW --> C[Concordium Testnet]
-    W -->|Vite /api proxy| API[demo_api.mjs]
+    D -->|Vite /api proxy| API[demo_api.mjs]
     CLI[Local MCP client] -->|STDIO| MCP[mcp.mjs: shared factory]
     REM[Remote MCP client] -->|Streamable HTTP| F[Firebase functions/index.mjs]
     F --> MCP
@@ -68,6 +70,8 @@ flowchart TD
 ```
 
 The local transaction wait endpoint defaults to TX1 registration verification. For TX2, the browser supplies `kind=recovery` and the submitted `challenge` along with the expected `sender`. The endpoint checks finalization, execution success, sender, transaction type and exact payload; it does not establish full recovery evidence. Bob's separate `POST /api/recovery/verify` still performs all twelve checks. Both browser controllers and the local API use the shared `recovery_protocol.mjs` payload definitions.
+
+The five local demo sections have separate inputs and outputs. No generated challenge or transaction ID is automatically copied into Bob's verification form. `demo_wallet.mjs` coordinates the shared wallet UI, public transaction lookup and submission verification; `wallet_session.mjs` keeps one in-memory account, rejects overlapping signing requests, checks the Testnet genesis hash and selected account, and invalidates the session on wallet account or network events. The wallet session is local only; it does not revoke extension permissions or cancel an already issued signing request. The public transaction lookup and Bob's challenge/verification do not require a wallet.
 
 The submission checks and the twelve-check verifier share pure evidence predicates (`transaction_evidence.mjs`). `validation.mjs` centralizes transaction-ID and challenge rules and the recovery notice parser. The HTTP and MCP adapters distinguish intentional validation errors by type, not message text; internal lookup failures are reported without internal error details.
 

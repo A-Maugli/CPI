@@ -80,3 +80,24 @@ Rename the Testnet client, transaction evidence lookup (including its internal e
 ### Verification in the editing environment
 
 Node.js v22.16.0: all 35 SDK-independent regression tests passed. The full suite could not load the SDK-dependent ByteArray test because the Concordium Web SDK is not installed. JavaScript syntax, relative imports, browser entry-point paths, npm script paths and the eight-file Firebase preparation were checked. The public Agent Card remains byte-identical. No live Testnet, browser, MCP, Firebase emulator or deployment test is claimed for P3. Run all 36 tests and the renamed live diagnostics on the development machine, followed by the local web and STDIO MCP regression checks.
+
+
+### P3 follow-up
+
+The developer reported all 36 automated tests passing, successful live gRPC, transaction lookup and unsigned transaction construction diagnostics, and successful positive and double-negative STDIO MCP checks. The push advanced `consolidation` from `ab411d1` to `4df631b`. The archive `24_CPI.zip` contains commit identifier `4df631beed1116184771c9af18bfb3d4624c85c0`. A P3 browser regression result was not supplied.
+
+## P4 — Local demo and wallet session
+
+Base: `24_CPI.zip`, commit `4df631beed1116184771c9af18bfb3d4624c85c0`.
+
+- Arrange the root Vite demo into five independent sections: Utility, Alice TX1, Bob challenge, Alice TX2, Bob verification. Keep inputs and outputs separate, with manual copy/paste between roles. Keep the Firebase landing page unchanged.
+- Share a single in-memory wallet session across TX1/TX2. Use `requestAccounts`, verify that the reported selected account is among the returned accounts, and check the Testnet genesis hash. The existing administrative signer's genesis constant is reused in the new session module without changing the signer. Recheck account and network before each signing request; invalidate on account/chain events and block overlapping wallet operations. Retain the original sender and returned transaction ID even if the wallet state changes during approval. A local disconnect does not revoke extension permissions or cancel an outstanding signing request.
+- Use the existing read-only transaction endpoint for wallet-free lookup. Retain the previous explicit TX1 submission check against the connected account. Share the TX1/TX2 submission UI and existing wait endpoint, with separate results and errors. Clear stale Bob verification results when his inputs change; do not overwrite Bob's inputs from Alice's actions or challenge generation.
+- No changes to the protocol, twelve-check verifier, API routes, MCP interfaces, dependencies, Firebase source allowlist, administrative signer, public hosting files or Agent Card.
+- Add 12 offline wallet-session tests using a fake provider (48 expected total automated results). These do not prove compatibility with the actual browser extension. Test the five sections, wallet connection/disconnection, account and network changes, cancellation and both real submissions on the development machine. Test Bob's positive and negative checks while disconnected. Review the wallet account and network before approving any transaction; new TX1/TX2 submissions cost Testnet CCD.
+
+Browser Wallet API references: https://www.npmjs.com/package/@concordium/browser-wallet-api-helpers and https://docs.concordium.com/en/mainnet/tutorials/using-ID-in-dApps/wallet-connectors-tutorial.html.
+
+### Verification in the editing environment
+
+Node.js v22.16.0: 47 SDK-independent tests passed (including all 12 new wallet-session tests). Full `npm test` produced 47 passes and one load failure because the Concordium Web SDK is unavailable. JavaScript syntax and HTML target IDs were checked; the Agent Card hash remains unchanged. No real wallet, browser/Vite, live Testnet or deployment test was performed here. The expected result on the developer's Node.js 24 installation is 48/48.

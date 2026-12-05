@@ -1,116 +1,130 @@
 <!DOCTYPE html>
-<!--
-index.html
-
-Purpose: Local CPI browser demonstration: enrollment, challenge response and evidence
-    verification.
-Called by: Opened by Alice/Bob in the Vite development server; not the Firebase Hosting
-    landing page.
-Dependencies / behavior: Loads src/wallet_registration.mjs and src/wallet_recovery.mjs; those modules
-    use the Browser Wallet and the local API.
--->
+<!-- Local Vite demonstration only; public/index.html is the Firebase landing page. -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1">
-    <title>CPI - Concordium Wallet</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CPI v1 — Testnet recovery demonstration</title>
     <style>
-        body {
-            font-family: system-ui, sans-serif;
-            max-width: 960px;
-            margin: 40px auto;
-            padding: 0 16px;
-        }
-        input { max-width: 100%; box-sizing: border-box; padding: 8px; margin-bottom: 10px; }
-        button {
-            padding: 8px 14px;
-            margin-right: 10px;
-            cursor: pointer;
-        }
-        .status {
-            margin: 12px 0;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-        }
-        .pending { color: #777; }
-        .working { color: #a56a00; }
-        .success { color: #17803d; }
-        .failed  { color: #b42318; }
-
-        #error {
-            color: #b42318;
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-        }
-        #result {
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-        }
+        body { font-family: system-ui, sans-serif; max-width: 860px; margin: 32px auto; padding: 0 16px; line-height: 1.5; }
+        h1 { margin-bottom: 4px; }
+        h2 { font-size: 1.25rem; margin-top: 0; }
+        section { border: 1px solid #ccc; border-radius: 8px; padding: 18px; margin: 18px 0; }
+        label { display: block; font-weight: 600; margin-top: 12px; }
+        input { display: block; width: 100%; max-width: 100%; box-sizing: border-box; padding: 8px; margin: 4px 0 10px; font: inherit; }
+        button { padding: 8px 14px; margin: 4px 8px 4px 0; font: inherit; cursor: pointer; }
+        button:disabled { cursor: default; }
+        .status { font-weight: 600; }
+        .error { color: #b42318; }
+        pre, output, .address { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+        pre:empty, .error:empty, output:empty { display: none; }
+        output { display: block; font-family: monospace; padding: 8px; border: 1px solid #ccc; border-radius: 4px; user-select: all; }
+        details { margin-top: 8px; }
+        summary { cursor: pointer; }
+        .hint { color: #555; font-size: .94rem; }
     </style>
 </head>
 <body>
-    <h2>CPI - Concordium Wallet Test</h2>
+    <h1>CPI v1 — Recovery demonstration</h1>
+    <p>Concordium Testnet only. Alice signs transactions; Bob verifies public evidence. Each section is independent: copy the required values manually.</p>
 
-    <button id="connect">Connect Wallet</button>
-    <button id="register" disabled>Register Data</button>
+<section aria-labelledby="utility-heading">
+    <h2 id="utility-heading">1. Utility</h2>
 
-    <p>Account: <span id="account">Not connected</span></p>
+    <button id="connect">Connect wallet</button>
+    <button id="disconnect" disabled>Disconnect locally</button>
 
-    <h3>Check an existing transaction (no new CCD fee)</h3>
-    <input id="existing-tx" type="text" size="68"
-           placeholder="64-character Testnet transaction ID" />
-    <button id="check-existing" disabled>Verify TX-ID</button>
+    <p>Connected account: <strong id="account" class="address">Not connected</strong></p>
 
-    <h3>Transaction status</h3>
+    <p id="wallet-status" class="status" role="status">Not connected.</p>
+    <p id="wallet-error" class="error" role="alert"></p>
 
-    <div id="submitted" class="status pending">
-        Submitted: Not started
-    </div>
+    <p class="hint">
+        <strong>Important:</strong> The connected account may differ
+        from the account currently selected in your wallet.
+        Always verify the connected account address displayed above
+        before submitting a transaction.
+    </p>
 
-    <div id="finalized" class="status pending">
-        Finalized: Not started
-    </div>
+    <p class="hint">
+        Disconnect clears this page's connection, not the wallet
+        extension's permissions. To change accounts, disconnect locally,
+        select the intended Testnet account in the wallet, and reconnect.
+        If necessary, manage site permissions in the wallet to ensure
+        that the intended account is authorized.
+    </p>
 
-    <div id="verified" class="status pending">
-        Verified: Not started
-    </div>
+    <label for="existing-tx">Existing transaction ID</label>
+    <input id="existing-tx"
+           placeholder="64 hexadecimal characters"
+           autocomplete="off"
+           spellcheck="false">
 
-    <h3>Result</h3>
-    <pre id="result"></pre>
+    <button id="check-existing">Check existing transaction</button>
+    <button id="check-existing-registration" disabled>Check TX1 against connected account</button>
 
-    <h3>Errors</h3>
-    <pre id="error"></pre>
+    <p class="hint">
+        Read-only; no CCD fee.
+        Checking an existing transaction does not require a wallet connection.
+        Checking TX1 against the connected account requires an active connection.
+    </p>
 
-    <hr>
-    <h2>CPI Recovery — Alice and Bob</h2>
-    <p>Bob can generate a challenge and verify public Testnet transactions without connecting any wallet.</p>
+    <p id="lookup-status" class="status" role="status"></p>
+    <p id="lookup-error" class="error" role="alert"></p>
+    <pre id="lookup-result"></pre>
+</section>
 
-    <h3>Bob: Generate a recovery challenge</h3>
-    <button id="create-challenge">Generate 32-byte challenge</button>
-    <p>The generated challenge appears in Bob's verification form below. Save it together with the recovery request.</p>
-    <p>Only proceed after receiving Proton's genuine recovery request. Bob retains the challenge and notification timestamp.</p>
+    <section aria-labelledby="registration-heading">
+        <h2 id="registration-heading">2. Alice — Create registration TX1</h2>
+        <p>Connect Alice's Testnet account above. This submits <code>CPI:V1:REGISTER</code> and costs Testnet CCD. Retain the finalized TX1 ID and send it to Bob.</p>
+        <button id="register" disabled>Create registration TX1</button>
+        <p id="registration-status" class="status" role="status">Not started.</p>
+        <output id="registration-submitted-id" aria-label="Registration transaction ID"></output>
+        <a id="registration-explorer" target="_blank" rel="noopener noreferrer" hidden>View TX1 on CCDExplorer</a>
+        <p id="registration-error" class="error" role="alert"></p>
+        <details><summary>Transaction evidence</summary><pre id="registration-result"></pre></details>
+    </section>
 
-    <h3>Alice: Submit TX2 (Testnet CCD fee)</h3>
-    <button id="connect-recovery-wallet">Connect Alice's wallet</button>
-    <p>Account: <span id="recovery-account">Not connected</span></p>
-    <input id="alice-challenge" size="75" placeholder="Paste Bob's 64-character challenge" />
-    <button id="submit-recovery" disabled>Submit TX2</button>
-    <p id="recovery-tx-status">Not started</p>
-    <pre id="recovery-tx-result"></pre>
+    <section aria-labelledby="challenge-heading">
+        <h2 id="challenge-heading">3. Bob — Generate challenge</h2>
+        <p>Only after receiving a genuine Proton recovery notification, generate a fresh 32-byte challenge. Send it to Alice and retain it with the notification time. Never include a Proton recovery token or link.</p>
+        <button id="create-challenge">Generate challenge</button>
+        <output id="generated-challenge" aria-label="Generated challenge"></output>
+        <p id="challenge-error" class="error" role="alert"></p>
+        <p class="hint">No wallet required. Generating a new challenge replaces this output only; it does not fill any other section.</p>
+    </section>
 
-    <h3>Bob: Verify recovery evidence (no wallet, no CCD fee)</h3>
-    <p><label for="bob-challenge">Bob's challenge (64 lowercase hexadecimal characters):</label></p>
-    <p><input id="bob-challenge" size="75" placeholder="Generate above or paste an existing challenge" autocomplete="off" spellcheck="false" /></p>
-    <p><input id="registration-tx-id" size="75" placeholder="TX1 registration transaction ID" /></p>
-    <p><input id="recovery-tx-id" size="75" placeholder="TX2 recovery transaction ID" /></p>
-    <p><input id="recovery-notice-time" size="45" placeholder="Proton notification time, e.g. 2026-12-02T14:00:00+01:00" /></p>
-    <button id="verify-recovery">Verify TX1 + TX2</button>
-    <p id="recovery-verification-status">Not checked</p>
-    <pre id="recovery-verification-result"></pre>
-    <p id="recovery-error" style="color: #b42318; white-space: pre-wrap"></p>
+    <section aria-labelledby="recovery-heading">
+        <h2 id="recovery-heading">4. Alice — Create recovery TX2</h2>
+        <p>Use the same account as TX1. This transaction costs Testnet CCD.</p>
+        <label for="alice-challenge">Challenge received from Bob</label>
+        <input id="alice-challenge" placeholder="64 lowercase hexadecimal characters" autocomplete="off" spellcheck="false">
+        <button id="submit-recovery" disabled>Create recovery TX2</button>
+        <p id="recovery-status" class="status" role="status">Not started.</p>
+        <output id="recovery-submitted-id" aria-label="Recovery transaction ID"></output>
+        <a id="recovery-explorer" target="_blank" rel="noopener noreferrer" hidden>View TX2 on CCDExplorer</a>
+        <p id="recovery-error" class="error" role="alert"></p>
+        <details><summary>Transaction evidence</summary><pre id="recovery-result"></pre></details>
+        <p class="hint">Send the finalized TX2 ID to Bob. The submission check is not Bob's full recovery verification.</p>
+    </section>
 
+    <section aria-labelledby="verification-heading">
+        <h2 id="verification-heading">5. Bob — Verify recovery evidence</h2>
+        <p>No wallet or CCD fee required. Use your retained TX1, challenge and genuine notification time, plus Alice's TX2.</p>
+        <label for="registration-tx-id">Registration transaction ID (TX1)</label>
+        <input id="registration-tx-id" autocomplete="off" spellcheck="false">
+        <label for="recovery-tx-id">Recovery transaction ID (TX2)</label>
+        <input id="recovery-tx-id" autocomplete="off" spellcheck="false">
+        <label for="bob-challenge">Bob's retained challenge</label>
+        <input id="bob-challenge" placeholder="64 lowercase hexadecimal characters" autocomplete="off" spellcheck="false">
+        <label for="recovery-notice-time">Proton recovery notification time (ISO 8601 with timezone)</label>
+        <input id="recovery-notice-time" placeholder="2026-12-04T21:47:00.605Z" autocomplete="off" spellcheck="false">
+        <button id="verify-recovery">Verify TX1 + TX2</button>
+        <p id="recovery-verification-status" class="status" role="status">Not checked.</p>
+        <p id="verification-error" class="error" role="alert"></p>
+        <pre id="recovery-verification-result"></pre>
+        <p class="hint">CPI verifies account-control continuity, not natural-person identity or single-use challenge consumption. Bob makes the recovery decision in Proton.</p>
+    </section>
     <script type="module" src="/src/wallet_registration.mjs"></script>
     <script type="module" src="/src/wallet_recovery.mjs"></script>
 </body>

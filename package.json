@@ -6,7 +6,7 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "node --test test/test_verify_recovery.mjs test/test_mcp_recovery.mjs test/test_bytearray_schema.mjs test/test_demo_api.mjs",
+    "test": "node --test test/test_verify_recovery.mjs test/test_mcp_recovery.mjs test/test_bytearray_schema.mjs test/test_demo_api.mjs test/test_wallet_session.mjs",
     "start": "node test/test_grpc_connection.mjs",
     "test:grpc": "node test/test_grpc_connection.mjs",
     "test:transaction": "node test/test_get_transaction_evidence.mjs",

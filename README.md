@@ -283,6 +283,10 @@ Open the URL reported by Vite.
 
 The web application allows developers to demonstrate the complete CPI enrollment, challenge-response and verification process using real Concordium Testnet transactions.
 
+The local demo has five independent sections: Utility (connect, disconnect locally, inspect a transaction), Alice's registration TX1, Bob's challenge, Alice's recovery TX2, and Bob's evidence verification. Copy values manually between sections, as Alice and Bob would exchange them in separate environments. Only creating TX1/TX2 costs Testnet CCD. Public transaction lookup, challenge generation and Bob’s verification require no wallet. The Utility section also retains the optional check of an existing TX1 against the connected account.
+
+Connect once for both Alice transactions. Check the displayed account before signing. The demo checks the Testnet genesis hash and the connected account before each signing request; wallet account/network events invalidate the local connection. Disconnect locally does not revoke the extension's site permissions. Manage those permissions in the wallet if reconnecting selects an unintended account. A signing request already handed to the wallet cannot be cancelled by clearing local state.
+
 ### Run the local MCP server
 
 ```bash
