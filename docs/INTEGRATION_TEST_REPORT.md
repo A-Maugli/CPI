@@ -172,3 +172,41 @@ Deployment commands: `firebase deploy --only functions --project cpi-recovery-ve
 P7.1–P7.7 passed within the reported scope. Functional release acceptance is supported by the recorded results. P7.8 documentation commit and proposed annotated `v1.0.0` tag remain pending at the time of writing. The proposed tag targets the deployed revision, not this subsequent documentation change. No redeployment is needed for this documentation-only update.
 
 The P6 open observations and security boundaries remain applicable. Public hosting is a deployment of the Testnet demonstration, not proof of production-grade identity recovery. The tests do not establish authentic Proton notification handling, challenge consumption, natural-person identity, comprehensive DoS resistance, or semantic safety of arbitrary wallet transactions. Registry results rely on the registry verification service. Future work proposed for P8: automate repeatable API, MCP, HTTP guard, Agent Card and badge checks with explicit failure exit codes and no deployment or signing side effects. P8 is not a release prerequisite or an implemented feature.
+
+## Hosted-demo candidate — December 5, 2026
+
+Source: developer archive `34_CPI.zip` (TAR content despite extension; no Git revision supplied). The previous P7 release remains the public baseline. The candidate adds a Vite production build at `/demo/`, same-origin MCP for Bob, and a read-only `demoTransactions` HTTPS function for transaction lookup and finalization. The MCP tool contract and Agent Card bytes are unchanged.
+
+Developer-reported environment: Node.js 24.22.3, npm 12.2.1, Firebase CLI 15.37.0, Windows Git Bash. Initial emulator invocation failed with `ERR_REQUIRE_ASYNC_MODULE`; moving dynamic imports into `startLocalApi()` removed top-level await from `demo_api.mjs`. The developer confirmed module loading and emulator operation after regenerating Firebase sources.
+
+| Check | Recorded result |
+|---|---|
+| Automated tests after fix | 51/51 passed (developer report) |
+| Vite production build | Successful (developer log) |
+| Hosting rewrites | `/mcp` POST 200/202/200; transaction lookup/wait HTTP 200 (emulator log) |
+| New Testnet TX1/TX2 | Finalized; wait function execution approximately 4.76 s / 4.44 s |
+| Bob positive verification | 12/12 checks passed (developer UI report) |
+| Manual negative and disconnected-wallet checks | Seven acceptance cases marked complete by developer; individual negative outputs not retained here |
+| Local Vite/API regression | Existing transaction and Bob verification reported checked |
+| Public candidate deployment | Pending |
+
+TX1: `5ea9525735b2602f9f97f581ff93aec9d6f0ef52f62212c81b49bb242579ad5f` (2026-12-05T15:57:00.604Z). TX2: `fe83a1c36da4c6abe93a3d4b20bfa82bcf8f9f9585ab97863bca81a926cd2288` (2026-12-05T15:58:06.604Z). Challenge: `ec510f3b035143c1765be359a13833ca906712ce4932c53a2253c0e6384d1ba3`. Caller-supplied notice time: `2026-12-05T15:57:10.001Z`; not authenticated Proton evidence.
+
+Consolidation review: all nine generated Firebase modules matched canonical sources; Agent Card SHA-256 matched the P7 hash. Node.js 22.16.0 review environment: 50 tests passed, one test file failed to load because `@concordium/web-sdk` was not installed. No independent full SDK, browser, emulator or cloud rerun is claimed. No runtime source changes were made in this documentation pass.
+
+Before public acceptance: integrate the candidate into Git, run clean installs and regression tests, deploy Functions then Hosting with authorization, verify the landing page and `/demo/`, repeat positive/negative MCP and transaction checks, HTTP guards, Agent Card byte comparison and registry badge checks. Record the deployed commit. Public endpoints have resource limits but no authentication or comprehensive abuse protection; challenge reuse and authentic Proton notification verification remain outside scope.
+
+### Git integration regression — December 5, 2026
+
+The consolidated hosted-demo candidate was integrated into `feature/hosted-demo`, based on commit `a089b61`.
+
+Developer-reported results:
+
+- Clean dependency installation: successful for both packages.
+- Automated regression tests: 51/51 passed.
+- Vite production build: successful.
+- Firebase deployment source preparation: all nine modules copied.
+- Firebase module loading: successful; both `demoTransactions` and `mcp` exported.
+- Firebase Emulator regression: all seven manual acceptance checks passed, including positive and negative MCP verification and verification without a connected wallet.
+
+Public deployment and public acceptance remain pending.

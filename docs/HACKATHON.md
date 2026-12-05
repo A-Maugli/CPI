@@ -51,4 +51,4 @@ Recorded status as of December 5, 2026; unchecked items require evidence or rema
 - Public repository, project description, video up to 3 minutes, CCDExplorer link and Mainnet roadmap.
 - The judging brief emphasizes depth of Concordium integration and credible production potential.
 
-The consolidated Firebase emulator and public deployment acceptance checks remain open. The 48/48 local automated result and nine manual checks are recorded in [CONSOLIDATION.md](CONSOLIDATION.md). The original cross-seed identity research is described in [RESEARCH_VISION.md](RESEARCH_VISION.md).
+P7 public acceptance passed. The subsequent hosted-demo candidate passed 51/51 developer automated tests and emulator acceptance; public deployment and smoke tests of that candidate remain open. See [Integration test report](INTEGRATION_TEST_REPORT.md). The original cross-seed identity research is described in [RESEARCH_VISION.md](RESEARCH_VISION.md).

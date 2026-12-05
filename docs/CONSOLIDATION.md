@@ -127,3 +127,7 @@ P6.9 was committed and pushed as `d2599a88c70f0a6568bdc83866d0c1ea12a24e2b`; the
 On December 5, 2026, the developer reported successful fast-forward integration into `main`, 48/48 regression tests, synchronization with GitHub, separate Firebase Functions and Hosting deployments, eight public MCP checks, two public HTTP guard checks, and automated Agent Card and registry verification (14/14 boolean registry checks). See [Integration test report](INTEGRATION_TEST_REPORT.md) for the deployed revision, evidence and limitations. The existing branches were retained. No Agent Card or protocol change was required.
 
 P7.1–P7.7 are accepted within the recorded scope. P7.8 records these results; documentation commit and proposed release tag publication remain pending. The proposed tag `v1.0.0` identifies the deployed revision `d2599a88c70f0a6568bdc83866d0c1ea12a24e2b`. This documentation update does not require redeployment. P8 test automation is proposed separately and has not been implemented.
+
+## Hosted-demo consolidation — December 5, 2026
+
+The developer-tested `34_CPI.zip` is the candidate baseline. The documentation-only consolidation preserves all runtime source, dependency locks and Agent Card bytes. The missing non-secret `.env.example` template was restored from `32_CPI.zip` because the archive exclusion pattern omitted it. Generated Firebase sources are retained for comparison but remain ignored in Git. See [Integration test report](INTEGRATION_TEST_REPORT.md) for the emulator results and remaining public deployment gate.

@@ -25,29 +25,51 @@
     "ui": {
       "enabled": true
     },
-    "singleProjectMode": true
+    "singleProjectMode": true,
+    "hosting": {
+      "port": 5000
+    }
   },
   "hosting": {
     "public": "public",
     "ignore": [
-        "firebase.json",
-        "**/.git/**",
-        "**/node_modules/**"
+      "firebase.json",
+      "**/.git/**",
+      "**/node_modules/**"
     ],
     "headers": [
-        {
+      {
         "source": "/.well-known/agent-card.json",
         "headers": [
-            {
+          {
             "key": "Content-Type",
             "value": "application/json; charset=utf-8"
-            },
-            {
+          },
+          {
             "key": "Cache-Control",
             "value": "no-cache"
-            }
+          }
         ]
+      }
+    ],
+    "predeploy": [
+      "npm run build:demo"
+    ],
+    "rewrites": [
+      {
+        "source": "/api/transaction/**",
+        "function": {
+          "functionId": "demoTransactions",
+          "region": "europe-west1"
         }
+      },
+      {
+        "source": "/mcp",
+        "function": {
+          "functionId": "mcp",
+          "region": "europe-west1"
+        }
+      }
     ]
   }
 }

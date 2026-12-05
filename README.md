@@ -33,8 +33,8 @@ Recorded implementation and deployment milestones (December 3–5, 2026):
 - Native Concordium agent identity registered.
 - Independent Concordium badge verification successful.
 - Reusable MCP Transaction Signer implemented and tested.
-- All 48 automated regression tests passed on the developer’s Node.js 24 installation after P4; local web and STDIO MCP acceptance checks also passed.
-- The previously deployed public MCP service and badge were verified before consolidation; the consolidated cloud build has not yet been accepted or deployed.
+- The P7 release passed 48 automated tests and public MCP acceptance. The subsequent hosted-demo candidate passed 51 automated tests on the developer’s Node.js 24 installation, plus Firebase Hosting/Functions emulator and local regression checks.
+- The P7 public MCP service and badge were verified. The hosted-demo candidate has not yet been publicly deployed or accepted; see [deployment guide](docs/DEPLOYMENT.md).
 - Historical December 3 npm audits reported zero known dependency vulnerabilities in both packages; this is not a current audit result.
 
 All blockchain operations currently use Concordium Testnet.
@@ -259,14 +259,11 @@ cd CPI
 npm ci
 ```
 
-During consolidation, use the `consolidation` branch for the current prototype. The earlier Firebase implementation is retained on `firebase-mcp`.
-
-```bash
-git switch consolidation
-npm ci
-```
+The P7 release was merged into `main`. The hosted-demo candidate was initially tested outside Git and subsequently integrated into the `feature/hosted-demo` branch. All 51 automated tests and the Firebase Emulator regression checks passed after integration. Public deployment remains pending.
 
 ### Run the web application
+
+The hosted build uses MCP for Bob and read-only HTTP endpoints for transaction lookup. For emulator and public deployment instructions, see [Deployment](docs/DEPLOYMENT.md). The planned public demo URL is `https://cpi-recovery-verifier.web.app/demo/`; availability of the candidate is not yet verified.
 
 Start the local verification API:
 
@@ -284,7 +281,7 @@ Open the URL reported by Vite.
 
 The web application allows developers to demonstrate the complete CPI enrollment, challenge-response and verification process using real Concordium Testnet transactions.
 
-The local demo has five independent sections: Utility (connect, disconnect locally, inspect a transaction), Alice's registration TX1, Bob's challenge, Alice's recovery TX2, and Bob's evidence verification. Copy values manually between sections, as Alice and Bob would exchange them in separate environments. Only creating TX1/TX2 costs Testnet CCD. Public transaction lookup, challenge generation and Bob’s verification require no wallet. The Utility section also retains the optional check of an existing TX1 against the connected account.
+The local and hosted demos have five independent sections: Utility (connect, disconnect locally, inspect a transaction), Alice's registration TX1, Bob's challenge, Alice's recovery TX2, and Bob's evidence verification. Copy values manually between sections, as Alice and Bob would exchange them in separate environments. Only creating TX1/TX2 costs Testnet CCD. Public transaction lookup, challenge generation and Bob’s verification require no wallet. The Utility section also retains the optional check of an existing TX1 against the connected account.
 
 Connect once for both Alice transactions. Check the displayed account before signing. The demo checks the Testnet genesis hash and the connected account before each signing request; wallet account/network events invalidate the local connection. Disconnect locally does not revoke the extension's site permissions. The connected account may differ from the account selected in the wallet UI, as observed in P4. Manage site permissions in the wallet if reconnecting selects an unintended account; do not sign until the displayed address is correct. A signing request already handed to the wallet cannot be cancelled by clearing local state.
 
@@ -665,7 +662,7 @@ The automated tests do not require blockchain transactions or incur transaction 
 
 P1 added 12 tests (two fixed-byte protocol checks and ten local HTTP API checks); all 27 tests passed on the development machine on December 4, 2026. P2 added nine regression tests, bringing the total to 36; P3 retained that total. P4 added twelve wallet-session tests, bringing the total to 48. The developer reported 48/48 passing after the final Utility text change, plus all nine manual acceptance checks. The Proton notification timestamps in the Testnet demonstrations are simulated, not evidence of a real Proton recovery. See [Consolidation](docs/CONSOLIDATION.md) for recorded results and outstanding checks.
 
-Historical manual integration testing (across earlier revisions and P4) has covered the following. Cloud and badge checks must be repeated for the consolidated release in P6/P7:
+Historical manual integration testing (across earlier revisions and P4) has covered the following. P7 public cloud and badge checks passed; repeat them after deploying the hosted-demo candidate:
 
 - Concordium Browser Wallet.
 - Local STDIO MCP transport.

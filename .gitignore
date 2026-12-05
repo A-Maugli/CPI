@@ -15,3 +15,4 @@ coverage/
 /functions/src/
 # Firebase local deployment cache
 /.firebase/
+/public/demo/

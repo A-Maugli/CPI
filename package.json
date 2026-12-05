@@ -1,19 +1,20 @@
 {
   "name": "cpi",
   "version": "1.0.0",
-  "description": "**Trusted Recovery Verification Agent** · Concordium Trusted Agents Hackathon 2026",
+  "description": "**Trusted Recovery Verification Agent** \u00b7 Concordium Trusted Agents Hackathon 2026",
   "directories": {
     "doc": "docs"
   },
   "scripts": {
-    "test": "node --test test/test_verify_recovery.mjs test/test_mcp_recovery.mjs test/test_bytearray_schema.mjs test/test_demo_api.mjs test/test_wallet_session.mjs",
+    "test": "node --test test/test_verify_recovery.mjs test/test_mcp_recovery.mjs test/test_bytearray_schema.mjs test/test_demo_api.mjs test/test_wallet_session.mjs test/test_demo_mcp_client.mjs",
     "start": "node test/test_grpc_connection.mjs",
     "test:grpc": "node test/test_grpc_connection.mjs",
     "test:transaction": "node test/test_get_transaction_evidence.mjs",
     "test:register-data": "node test/test_register_data.mjs",
     "dev": "vite",
     "api": "node src/demo_api.mjs",
-    "mcp": "node src/mcp.mjs"
+    "mcp": "node src/mcp.mjs",
+    "build:demo": "vite build --base=/demo/ --outDir public/demo --emptyOutDir"
   },
   "repository": {
     "type": "git",
