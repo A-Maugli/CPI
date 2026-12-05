@@ -45,6 +45,9 @@ flowchart TD
     WS --> BW[Browser Wallet: TX1 and TX2]
     BW --> C[Concordium Testnet]
     D -->|Vite /api proxy| API[demo_api.mjs]
+    D -->|Hosted transaction lookup| DT[demoTransactions]
+    DT --> API
+    W -->|Hosted Bob: /mcp| F
     CLI[Local MCP client] -->|STDIO| MCP[mcp.mjs: shared factory]
     REM[Remote MCP client] -->|Streamable HTTP| F[Firebase functions/index.mjs]
     F --> MCP
@@ -75,7 +78,9 @@ The five local demo sections have separate inputs and outputs. No generated chal
 
 The submission checks and the twelve-check verifier share pure evidence predicates (`transaction_evidence.mjs`). `validation.mjs` centralizes transaction-ID and challenge rules and the recovery notice parser. The HTTP and MCP adapters distinguish intentional validation errors by type, not message text; internal lookup failures are reported without internal error details.
 
-The web demonstration and the public MCP service share the same verification engine, not the same HTTP server. The Firebase predeploy script copies eight source modules into `functions/src/` so that the cloud entry point can import the common MCP factory. The generated directory is not authoritative source.
+The local web demonstration and the public MCP service share the same verification engine, not the same HTTP server. The hosted build instead calls the MCP service directly through a same-origin Hosting rewrite. Vite selects this path at build time (`import.meta.env.PROD`). The Firebase predeploy script copies nine source modules into `functions/src/` so that the cloud entry point can import the common MCP factory. The generated directory is not authoritative source.
+
+The hosted `demoTransactions` function uses the shared API handler with `allowRecovery: false` and a 10-second finalization wait. Both HTTPS functions are public; Origin filtering is not authentication.
 
 The signer is a separate local administrative tool. It accepts MCP-built contract-update parameters and requests approval in the Browser Wallet; it does not participate in TX1/TX2 verification.
 

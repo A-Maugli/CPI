@@ -1,3 +1,4 @@
+import { verifyViaMcp } from "./demo_mcp_client.mjs";
 /** Bob's challenge and evidence verification, and Alice's recovery (TX2). */
 import { createChallenge, recoveryPayload } from "./recovery_protocol.mjs";
 import { $, output, errorMessage, requestJson, submitData } from "./demo_wallet.mjs";
@@ -44,11 +45,11 @@ $("verify-recovery").addEventListener("click", async () => {
             challenge: $("bob-challenge").value.trim(),
             recovery_notification_time: $("recovery-notice-time").value.trim()
         };
-        const { data: result } = await requestJson("/api/recovery/verify", {
+        const result = import.meta.env.PROD ? await verifyViaMcp(body) : (await requestJson("/api/recovery/verify", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(body)
-        });
+        })).data;
         output("recovery-verification-result", result);
         output("recovery-verification-status", result.verified
             ? "VERIFIED: Concordium account-control continuity confirmed (Bob still decides in Proton)."

@@ -67,13 +67,17 @@ async function readJsonBody(req) {
 
 // Inject only the blockchain operations for offline HTTP regression tests.
 export function createApiServer({ getTransaction, waitForFinalization }) {
-    return createServer(async (req, res) => {
+    return createServer(createDemoHandler({ getTransaction, waitForFinalization }));
+}
+
+export function createDemoHandler({ getTransaction, waitForFinalization, allowRecovery = true }) {
+    return async (req, res) => {
         const url = new URL(req.url, "http://localhost");
         const match = url.pathname.match(
             /^\/api\/transaction\/([^/]+)(\/wait)?$/
         );
 
-        if (url.pathname === "/api/recovery/verify" && req.method === "POST") {
+        if (allowRecovery && url.pathname === "/api/recovery/verify" && req.method === "POST") {
             let body;
             try {
                 body = await readJsonBody(req);
@@ -169,21 +173,31 @@ export function createApiServer({ getTransaction, waitForFinalization }) {
                 error: "Concordium transaction lookup failed"
             });
         }
-    });
+    };
 }
 
-// Importing the HTTP handler for tests neither opens a port nor loads the SDK.
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+async function startLocalApi() {
     const { TransactionHash } = await import("@concordium/web-sdk");
     const { client } = await import("./testnet_client.mjs");
     const { get_transaction_evidence } = await import("./get_transaction_evidence.mjs");
+
     const server = createApiServer({
         getTransaction: get_transaction_evidence,
         waitForFinalization: txId => client.waitForTransactionFinalization(
             TransactionHash.fromHexString(txId), WAIT_TIMEOUT_MS
         )
     });
+
     server.listen(PORT, "127.0.0.1", () => {
         console.log(`CPI API: http://127.0.0.1:${PORT}`);
+    });
+}
+
+// Start the local HTTP server only when executed directly.
+// Keep asynchronous initialization out of the module's top level.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+    startLocalApi().catch(error => {
+        console.error("Failed to start CPI API:", error);
+        process.exitCode = 1;
     });
 }

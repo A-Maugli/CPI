@@ -6,7 +6,7 @@
  * Called by: Invoked by the functions predeploy hook in firebase.json; may also be run
  *     manually with node scripts/prepare-firebase.mjs.
  * Dependencies / behavior: Uses Node filesystem/path APIs; deletes and rebuilds
- *     functions/src from an explicit eight-file allowlist. Edit root src files, not
+ *     functions/src from an explicit nine-file allowlist. Edit root src files, not
  *     generated copies.
  */
 
@@ -26,6 +26,7 @@ const root = fileURLToPath(
 const destination = join(root, "functions", "src");
 
 const files = [
+    "demo_api.mjs",
     "mcp.mjs",
     "mcp_recovery.mjs",
     "verify_recovery.mjs",
