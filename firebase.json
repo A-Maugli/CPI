@@ -53,7 +53,8 @@
       }
     ],
     "predeploy": [
-      "npm run build:demo"
+      "npm run build:demo",
+      "npm run build:signer"
     ],
     "rewrites": [
       {

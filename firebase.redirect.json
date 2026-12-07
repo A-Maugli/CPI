@@ -4,8 +4,23 @@
     "public": "redirect-public",
     "redirects": [
       {
-        "source": "**",
+        "source": "/",
         "destination": "https://cpi-recovery-verifier.web.app/",
+        "type": 302
+      },
+      {
+        "source": "/signer{,/}",
+        "destination": "https://cpi-recovery-verifier.web.app/signer/",
+        "type": 302
+      },
+      {
+        "source": "/demo{,/}",
+        "destination": "https://cpi-recovery-verifier.web.app/demo/",
+        "type": 302
+    },
+      {
+        "source": "/:path*",
+        "destination": "https://cpi-recovery-verifier.web.app/:path",
         "type": 302
       }
     ]

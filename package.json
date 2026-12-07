@@ -14,7 +14,8 @@
     "dev": "vite",
     "api": "node src/demo_api.mjs",
     "mcp": "node src/mcp.mjs",
-    "build:demo": "vite build --base=/demo/ --outDir public/demo --emptyOutDir"
+    "build:demo": "vite build --base=/demo/ --outDir public/demo --emptyOutDir",
+    "build:signer": "vite build tools/concordium-mcp-signer --config vite.config.mjs --base=/signer/ --outDir ../../public/signer --emptyOutDir"
   },
   "repository": {
     "type": "git",

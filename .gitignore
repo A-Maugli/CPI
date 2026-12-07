@@ -16,3 +16,4 @@ coverage/
 # Firebase local deployment cache
 /.firebase/
 /public/demo/
+/public/signer/
