@@ -1,0 +1,13 @@
+{
+  "hosting": {
+    "site": "cpi1",
+    "public": "redirect-public",
+    "redirects": [
+      {
+        "source": "**",
+        "destination": "https://cpi-recovery-verifier.web.app/",
+        "type": 302
+      }
+    ]
+  }
+}
