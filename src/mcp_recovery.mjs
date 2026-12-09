@@ -41,7 +41,13 @@ export async function callRecoveryVerifier(args, getTransaction = null) {
 
         if (!invalid) {
             console.error(
-                "CPI MCP verification error: internal verification failure"
+                "CPI MCP verification error: internal verification failure",
+                {
+                    name: error?.name ?? "UnknownError",
+                    message: error?.message ?? String(error),
+                    code: error?.code ?? null,
+                    stack: error?.stack ?? null
+                }
             );
         }
 
