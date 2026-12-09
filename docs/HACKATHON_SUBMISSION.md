@@ -4,44 +4,50 @@
 
 **CPI — Concordium–Proton Integration**
 
-CPI v1 is a recovery verification agent designed to assist Proton users and their trusted recovery contacts during account recovery following a password reset.
+### Basic idea
 
-The basic idea is to use the Concordium blockchain as an independent source of evidence that the user still controls the same Concordium account that they registered before the recovery event.
+Store wallet recovery secrets securely in Proton Pass. But what happens if the user also loses their Proton password?
 
-Before any recovery event, Alice submits a registration transaction (TX1) to Concordium and shares its ID with Bob. During recovery, Bob generates a random challenge. Alice submits a second transaction (TX2) containing the challenge using the same Concordium account. The CPI MCP tool performs 12 verification checks and returns structured evidence to Bob, who retains the final recovery decision.
+Proton offers password reset and contact-assisted data recovery. CPI uses Concordium blockchain transactions to help a trusted recovery contact verify a recovery request.
 
-The project was developed step by step:
+### From vision to reality
 
-- Implementing Concordium `RegisterData` transactions using `create_register_data()` and `send_register_data()`.
-- Implementing `get_transaction_evidence()` and `verify_recovery()` to retrieve and verify registration and recovery transactions through Concordium Testnet gRPC.
-- Building a simple web application to demonstrate the activities of Alice (the Proton user) and Bob (her trusted recovery contact), using the Concordium Browser Wallet.
-- Encapsulating the verification function as an MCP tool, `verify_recovery_evidence`, initially using the stdio transport (`npm run mcp`).
-- Testing the MCP server with MCP Inspector (`npx @modelcontextprotocol/inspector node src/mcp.mjs`).
-- Porting the MCP server to Firebase Cloud Functions using Streamable HTTP.
-- Testing the server locally using the Firebase Emulator (`firebase emulators:start --only functions`).
-- Deploying the MCP server (`firebase deploy --only functions`) and testing the public endpoint with MCP Inspector.
-- Building and publishing the Agent Card using Firebase Hosting (`firebase deploy --only hosting`).
-- Using the Concordium Agent Registry MCP server, including `build_agent_card`, `build_agent_badge`, `build_set_agent_uri` and `check_badge`, to establish and verify the agent’s registered identity.
-- Building a lightweight Concordium MCP Transaction Signer to sign and submit MCP-generated smart-contract transactions through the Concordium Browser Wallet while preserving their serialized binary parameters.
-- Building a landing page and deploying the interactive Alice–Bob demonstration.
+Our original idea was full recovery, even after losing the original wallet seed phrase.
 
-And, throughout the entire development process: testing, testing and testing.
+We could not establish a supported, privacy-preserving mechanism to prove that two independently issued Concordium identities belong to the same person.
 
-The recorded release validation includes 51 successful automated tests, 20 successful hosted-demo acceptance checks and 14 successful Concordium badge verification checks.
+We therefore reduced the scope: CPI v1 requires access to the original Concordium account.
 
-The agent is registered on Concordium Testnet as Agent #1699 and has obtained the Verified by Concordium Badge.
+### Alice–Bob Demo
 
-**Live demo:** https://cpi-recovery-verifier.web.app/demo/
+- Alice submits a registration transaction to Concordium and shares its ID with Bob, her trusted recovery contact.
+- During recovery, Bob sends Alice a random challenge.
+- Alice responds with a new transaction from the same account.
+- CPI verifies both transactions through twelve deterministic checks.
 
-**Running the demo:** A Concordium Browser Wallet with a funded Testnet account is required to create registration and recovery transactions. Challenge generation and evidence verification require neither a wallet nor Testnet CCD.
+Bob makes the final recovery decision.
 
-**Public MCP endpoint (Streamable HTTP):**
-https://europe-west1-cpi-recovery-verifier.cloudfunctions.net/mcp
+Try it: [https://cpi1.web.app/demo/](https://cpi1.web.app/demo/)
 
-**Independent Concordium badge verification:**
-https://agent-registry-mcp.concordium.com/v1/check-badge/JyP9WxqBAcnCGY2zmTP5y
+### CPI Recovery Verifier
 
-The demo uses real Concordium Testnet transactions and a simulated Proton recovery scenario. No Proton credentials are required. CPI provides additional recovery evidence; it does not perform the Proton account recovery itself.
+A public MCP verification service, registered in the Concordium Agent Registry (#1699), with a Verified by Concordium badge and a published Agent Card.
+
+[https://cpi1.web.app/](https://cpi1.web.app/)
+
+### Concordium MCP Transaction Signer
+
+An additional, reusable tool for signing MCP-generated smart-contract transactions with the Concordium Browser Wallet.
+
+[https://cpi1.web.app/signer/](https://cpi1.web.app/signer/)
+
+### Implementation
+
+Developed in cooperation with ChatGPT (GPT-6.2). Deployed and tested on Concordium Testnet.
+
+Release validation: 51 automated tests, 20 hosted-demo acceptance checks and 14 Concordium badge verification checks — all passed.
+
+Source code: [https://github.com/A-Maugli/CPI](https://github.com/A-Maugli/CPI)
 
 ## Link to Code [Required]
 https://github.com/A-Maugli/CPI
