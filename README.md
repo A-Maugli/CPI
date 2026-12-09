@@ -767,6 +767,12 @@ Demo video and final submission materials will be added upon completion.
 - [Model Context Protocol](https://modelcontextprotocol.io/)
 - [Firebase documentation](https://firebase.google.com/docs)
 
+### Hackathon submission materials
+
+- [Demo video (2:40)](https://youtu.be/9PWhlwN7KKM)
+- [Technical presentation (PDF, V0.3)](https://cpi-recovery-verifier.web.app/slides/CPI_slides_v0.3.pdf)
+- [Hackathon submission details](docs/HACKATHON_SUBMISSION.md)
+
 ## 19. License and acknowledgments
 
 CPI is distributed under the MIT License.

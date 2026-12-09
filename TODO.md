@@ -22,3 +22,12 @@ The current MCP implementation reports this as an internal verification failure,
 - [ ] Review diagnostic logging before production deployment.
 
 **Status:** Open — deferred until after the hackathon submission.
+
+### Document the CPI short URL website
+
+- [ ] Document the Firebase Hosting configuration of `cpi1.web.app`,
+  whose sole purpose is to redirect requests to
+  `cpi-recovery-verifier.web.app` while preserving URL paths.
+- [ ] Document the configuration and deployment procedure.
+- [ ] Include examples for the landing page, demo application,
+  MCP transaction signer and presentation materials.
